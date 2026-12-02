@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { motion } from "framer-motion";
 import { TrendingUp, TrendingDown, Minus } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/Card";
@@ -35,6 +35,7 @@ function useCountUp(target, duration = 1100) {
 }
 
 export function AtsGauge({ score = 0, delta = 0 }) {
+  const gradientId = useId();
   const safeScore = Math.max(0, Math.min(100, score || 0));
   const pct = safeScore / 100;
   const dashLength = ARC_LENGTH * pct;
@@ -56,15 +57,17 @@ export function AtsGauge({ score = 0, delta = 0 }) {
         <Badge tone={status.tone}>{status.label}</Badge>
       </CardHeader>
 
-      <div className="flex-1 flex flex-col items-center justify-center gap-4 py-2">
-        <div className="relative w-full max-w-[360px]">
+      <div className="flex-1 flex flex-col items-center justify-center gap-3 py-2">
+        <div className="w-full max-w-[360px]">
           <svg
-            viewBox="0 0 300 170"
+            viewBox="0 0 300 186"
             className="w-full h-auto block"
             preserveAspectRatio="xMidYMid meet"
+            role="img"
+            aria-label={`ATS score ${safeScore} out of 100`}
           >
             <defs>
-              <linearGradient id="atsGrad" x1="0" y1="0" x2="1" y2="0">
+              <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="0">
                 <stop offset="0%" stopColor="var(--accent)" />
                 <stop offset="100%" stopColor="var(--accent-strong)" />
               </linearGradient>
@@ -83,7 +86,7 @@ export function AtsGauge({ score = 0, delta = 0 }) {
             <motion.path
               d={`M 20 155 A ${RADIUS} ${RADIUS} 0 0 1 280 155`}
               fill="none"
-              stroke="url(#atsGrad)"
+              stroke={`url(#${gradientId})`}
               strokeWidth="14"
               strokeLinecap="round"
               strokeDasharray={ARC_LENGTH}
@@ -91,23 +94,43 @@ export function AtsGauge({ score = 0, delta = 0 }) {
               animate={{ strokeDashoffset: ARC_LENGTH - dashLength }}
               transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
             />
-          </svg>
 
-          {/* Score sitting inside the bowl */}
-          <div className="absolute inset-x-0 top-[46%] flex flex-col items-center pointer-events-none">
-            <div className="text-[10px] uppercase tracking-[0.16em] text-[var(--ink-muted)] font-semibold">
-              ATS Score
-            </div>
-            <div className="font-display tabular text-[60px] font-semibold tracking-tight text-[var(--ink)] leading-none mt-1.5">
+            {/* Keep bowl text in SVG coordinates so narrow sidebars never clip or collide with the delta pill */}
+            <text
+              x="150"
+              y="92"
+              textAnchor="middle"
+              fill="var(--ink-muted)"
+              fontSize="10"
+              fontWeight="600"
+              letterSpacing="1.6"
+            >
+              ATS SCORE
+            </text>
+            <text
+              x="150"
+              y="148"
+              textAnchor="middle"
+              fill="var(--ink)"
+              fontSize="56"
+              fontWeight="600"
+              className="font-display tabular"
+            >
               {animated}
-            </div>
-            <div className="text-[11px] text-[var(--ink-muted)] mt-1">
+            </text>
+            <text
+              x="150"
+              y="174"
+              textAnchor="middle"
+              fill="var(--ink-muted)"
+              fontSize="11"
+            >
               out of 100
-            </div>
-          </div>
+            </text>
+          </svg>
         </div>
 
-        {/* Delta pill — below the gauge */}
+        {/* Delta pill — sits below the SVG bounding box in normal flex flow */}
         <div
           className={cn(
             "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold tabular",
