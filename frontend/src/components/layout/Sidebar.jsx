@@ -133,7 +133,7 @@ export function Sidebar() {
               nav("/");
             }}
             className={cn(
-              "flex items-center h-14 w-14 group-hover/sidebar:w-[200px] cursor-pointer",
+              "flex items-center h-14 w-12 group-hover/sidebar:w-[200px] cursor-pointer",
               "transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
             )}
           >
@@ -143,9 +143,9 @@ export function Sidebar() {
             <span
               className={cn(
                 "ml-2 font-display text-base font-semibold text-[var(--ink)] whitespace-nowrap",
-                "opacity-0 -translate-x-1",
+                "opacity-0 -translate-x-1 pointer-events-none",
                 "transition-[opacity,transform] duration-200 ease-out",
-                "group-hover/sidebar:opacity-100 group-hover/sidebar:translate-x-0 group-hover/sidebar:delay-100"
+                "group-hover/sidebar:opacity-100 group-hover/sidebar:translate-x-0 group-hover/sidebar:delay-100 group-hover/sidebar:pointer-events-auto"
               )}
             >
               ScanMyCv
