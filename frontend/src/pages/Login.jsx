@@ -39,6 +39,7 @@ export default function Login() {
   });
   const [err, setErr] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showForgotHelp, setShowForgotHelp] = useState(false);
 
   const displayError = err || oauthError || "";
 
@@ -138,12 +139,25 @@ export default function Login() {
             extra={
               <button
                 type="button"
+                aria-expanded={showForgotHelp}
+                onClick={() => setShowForgotHelp((v) => !v)}
                 className="text-xs text-[var(--accent-strong)] font-semibold hover:underline cursor-pointer"
               >
                 Forgot?
               </button>
             }
           />
+
+          {showForgotHelp && (
+            <div
+              role="note"
+              className="rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] px-4 py-3 text-xs text-[var(--ink-muted)] leading-relaxed"
+            >
+              Self-service email reset is not configured yet. If you originally signed up with{" "}
+              <span className="font-semibold text-[var(--ink)]">Google</span> or{" "}
+              <span className="font-semibold text-[var(--ink)]">GitHub</span>, use those buttons above — or sign in once you remember your password to change it in Settings.
+            </div>
+          )}
 
           <div className="flex items-center justify-between pt-0.5">
             <Checkbox

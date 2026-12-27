@@ -52,12 +52,17 @@ export function Topbar({ onOpenPalette }) {
         <IconButton
           onClick={onOpenPalette}
           title="Search"
+          aria-label="Search resumes and pages"
           className="lg:hidden"
         >
           <Search size={16} />
         </IconButton>
 
-        <IconButton onClick={toggle} title="Toggle theme">
+        <IconButton
+          onClick={toggle}
+          title="Toggle theme"
+          aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
+        >
           {theme === "light" ? <Moon size={16} /> : <Sun size={16} />}
         </IconButton>
         <NotificationsPopover />

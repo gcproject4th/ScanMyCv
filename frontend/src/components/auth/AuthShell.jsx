@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { motion } from "framer-motion";
 import { Sparkles } from "lucide-react";
 import { BrandCardMarquee } from "./BrandCardMarquee";
@@ -137,15 +138,23 @@ export function AuthField({
   required = true,
   minLength,
   icon: Icon,
+  id,
 }) {
+  const autoId = useId();
+  const fieldId = id || autoId;
+
   return (
     <div>
       <div className="flex items-center justify-between mb-1.5">
-        <label className="text-sm font-medium text-[var(--ink)]">{label}</label>
+        <label htmlFor={fieldId} className="text-sm font-medium text-[var(--ink)]">
+          {label}
+        </label>
         {extra}
       </div>
       <div className="relative flex items-center">
         <input
+          id={fieldId}
+          name={type === "email" ? "email" : undefined}
           type={type}
           value={value}
           onChange={(e) => onChange(e.target.value)}

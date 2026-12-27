@@ -4,6 +4,7 @@ import cookieParser from "cookie-parser";
 import morgan from "morgan";
 import compression from "compression";
 import helmet from "helmet";
+import * as Sentry from "@sentry/node";
 import { initBackendSentry } from "./config/sentry.js";
 
 // Initialize Sentry error telemetry before registering routes if SENTRY_DSN is present
@@ -71,6 +72,9 @@ app.use("/api/history", historyRouter);
 
 // 7. ERROR HANDLING
 app.use(notFound);
+if (process.env.SENTRY_DSN) {
+  Sentry.setupExpressErrorHandler(app);
+}
 app.use(errorHandler);
 
 export default app;

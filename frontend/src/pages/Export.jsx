@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useState, Component } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState, Component } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { PDFViewer } from "@react-pdf/renderer";
 import { ArrowLeft, Download, FileText, Loader2, Eye, FileCode } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/Card";
@@ -9,11 +8,34 @@ import { Badge } from "@/components/ui/Badge";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { VersionSwitcher } from "@/components/resume/VersionSwitcher";
-import { ResumeDocument } from "@/components/export/ResumeDocument";
 import { useResume, useFullVersion } from "@/hooks/useResumes";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/UIContext";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+
+const LazyPdfViewerFrame = lazy(async () => {
+  const [{ PDFViewer }, { ResumeDocument }] = await Promise.all([
+    import("@react-pdf/renderer"),
+    import("@/components/export/ResumeDocument"),
+  ]);
+  return {
+    default: function PdfViewerFrame(props) {
+      return (
+        <PDFViewer
+          style={{
+            width: "100%",
+            height: "min(85vh, 1000px)",
+            border: "none",
+            borderRadius: 20,
+          }}
+          showToolbar={false}
+        >
+          <ResumeDocument {...props} />
+        </PDFViewer>
+      );
+    },
+  };
+});
 
 class PdfErrorBoundary extends Component {
   constructor(props) {
@@ -83,8 +105,11 @@ export default function Export() {
     if (!version) return;
     setIsDownloading(true);
     try {
-      // 1. Primary: Try generating via @react-pdf/renderer
-      const { pdf } = await import("@react-pdf/renderer");
+      // 1. Primary: Dynamically load @react-pdf/renderer + ResumeDocument only on download
+      const [{ pdf }, { ResumeDocument }] = await Promise.all([
+        import("@react-pdf/renderer"),
+        import("@/components/export/ResumeDocument"),
+      ]);
       const blob = await pdf(<ResumeDocument {...docProps} />).toBlob();
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -252,17 +277,9 @@ export default function Export() {
               </div>
             }
           >
-            <PDFViewer
-              style={{
-                width: "100%",
-                height: "min(85vh, 1000px)",
-                border: "none",
-                borderRadius: 20,
-              }}
-              showToolbar={false}
-            >
-              <ResumeDocument {...docProps} />
-            </PDFViewer>
+            <Suspense fallback={<Skeleton className="h-[700px] rounded-3xl" />}>
+              <LazyPdfViewerFrame {...docProps} />
+            </Suspense>
           </PdfErrorBoundary>
         </Card>
       )}

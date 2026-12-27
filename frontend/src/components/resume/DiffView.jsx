@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { GitCompare, ArrowRight, FileText } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/Card";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -96,6 +96,16 @@ export function DiffView({ resumeId, versions }) {
 
   const [fromId, setFromId] = useState(initial.from);
   const [toId, setToId] = useState(initial.to);
+
+  useEffect(() => {
+    if (versions.length < 2) return;
+    const hasFrom = versions.some((v) => v._id === fromId);
+    const hasTo = versions.some((v) => v._id === toId);
+    if (!hasFrom || !hasTo || fromId === toId) {
+      setFromId(versions[versions.length - 2]._id);
+      setToId(versions[versions.length - 1]._id);
+    }
+  }, [versions, fromId, toId]);
 
   const { data, isLoading, error } = useDiff(resumeId, fromId, toId, mode);
 

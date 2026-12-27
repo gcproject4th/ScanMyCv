@@ -18,6 +18,13 @@ const AuthMiddleware = async (req, res, next) => {
         if (!user) {
             throw ApiError.unauthorized("User not found");
         }
+        if (
+            user.passwordChangedAt &&
+            decoded.iat &&
+            decoded.iat * 1000 < new Date(user.passwordChangedAt).getTime() - 1000
+        ) {
+            throw ApiError.unauthorized("Session expired after password change. Please sign in again.");
+        }
         req.user = user;
         next();
     } catch (error) {

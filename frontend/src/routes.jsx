@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from "react";
 import { Navigate, createBrowserRouter, Outlet, useRouteError, Link, ScrollRestoration, useLocation } from "react-router-dom";
+import * as Sentry from "@sentry/react";
 import { AlertCircle, RotateCcw, Home } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { useAuth } from "@/context/AuthContext";
@@ -23,6 +24,12 @@ function RouteLoadingFallback() {
 function RouteErrorBoundary() {
   const error = useRouteError();
   const errorMessage = error?.statusText || error?.message || "An unexpected application error occurred.";
+
+  useEffect(() => {
+    if (error && import.meta.env.VITE_SENTRY_DSN) {
+      Sentry.captureException(error);
+    }
+  }, [error]);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-[var(--bg)] p-4 text-[var(--ink)]">

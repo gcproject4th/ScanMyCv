@@ -1,11 +1,9 @@
-import { GoogleGenAI, Type } from "@google/genai";
-import { ENV } from "../config/ENV.js";
+import { Type } from "@google/genai";
 import ApiError from "../utils/ApiError.js";
 import { z } from "zod";
 import { analyzeResumeLocally } from "./localHeuristicAnalyzer.js";
 import { MAX_RESUME_CHARS, MAX_ROLE_CHARS, sanitizeUntrustedText } from "../utils/promptSafety.js";
-
-const ai = ENV.geminiApi ? new GoogleGenAI({ apiKey: ENV.geminiApi }) : null;
+import { ai, PARSER_MODELS, callWithTimeout } from "./aiClient.js";
 
 const responseSchema = {
   type: Type.OBJECT,
@@ -170,18 +168,6 @@ function buildPrompt({ rawText, targetRole }) {
   ].join("\n");
 }
 
-async function callWithTimeout(promise, ms = 15000) {
-  let timer;
-  const timeoutPromise = new Promise((_, reject) => {
-    timer = setTimeout(() => reject(new Error(`Timeout after ${ms}ms`)), ms);
-  });
-  try {
-    return await Promise.race([promise, timeoutPromise]);
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
 async function callGemini(prompt, modelName) {
   if (!ai) {
     throw new ApiError(500, "Gemini API key is missing in server environment config.");
@@ -198,7 +184,7 @@ async function callGemini(prompt, modelName) {
     },
   });
 
-  const response = await callWithTimeout(aiCall, 15000);
+  const response = await callWithTimeout(aiCall, 12000);
 
   const text = typeof response?.text === "function" ? response.text() : response?.text;
   if (!text) {
@@ -210,10 +196,6 @@ async function callGemini(prompt, modelName) {
     usage: response.usageMetadata || {},
   };
 }
-
-const PARSER_MODELS = Array.from(
-  new Set([ENV.geminiModel, "gemini-1.5-flash", "gemini-1.5-flash-8b", "gemini-2.0-flash"].filter(Boolean))
-);
 
 async function analyzeResume({ rawText, targetRole }) {
   // If AI client is absent, immediately fall back to local heuristic analyzer

@@ -31,10 +31,19 @@ function top(items, getKey, n = 8) {
 export const getInsightsData = asyncHandler(async (req, res) => {
   const userId = req.user._id;
 
-  // 1. Fetch user resumes & analyses
-  const resumes = await Resume.find({ userId }).sort({ updatedAt: -1 }).lean();
+  // 1. Fetch user resumes & projected analyses
+  const [resumes, analyses] = await Promise.all([
+    Resume.find({ userId })
+      .select("_id title latestVersionNumber updatedAt")
+      .sort({ updatedAt: -1 })
+      .lean(),
+    Analysis.find({ userId })
+      .select("atsScore issues keywordsMissing keywordsPresent resumeId createdAt")
+      .sort({ createdAt: 1 })
+      .limit(200)
+      .lean(),
+  ]);
   const resumesMap = new Map(resumes.map((r) => [r._id.toString(), r]));
-  const analyses = await Analysis.find({ userId }).sort({ createdAt: 1 }).lean();
 
   // 2. Handle empty state
   if (!analyses.length) {

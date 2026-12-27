@@ -10,12 +10,15 @@ const userSchema = new mongoose.Schema(
             lowercase: true,
             trim: true,
             match: [/\S+@\S+\.\S+/, 'is invalid'],
-            index: true,
         },
         password: {
             type: String,
             required: false,
             select: false,
+        },
+        passwordChangedAt: {
+            type: Date,
+            default: null,
         },
         name: {
             type: String,

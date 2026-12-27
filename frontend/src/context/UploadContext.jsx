@@ -1,11 +1,12 @@
-import { createContext, useContext, useState, useRef, useCallback } from "react";
+import { createContext, useContext, useState, useRef, useCallback, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
-import { Sparkles, FileText, CheckCircle2, ArrowRight } from "lucide-react";
+import { Sparkles, CheckCircle2, ArrowRight } from "lucide-react";
 import { resumesApi } from "@/api/resumes";
 import { resumeKeys } from "@/hooks/useResumes";
 import { dashboardKey } from "@/hooks/useDashboard";
 import { useToast } from "@/context/UIContext";
+import { router } from "@/routes";
 
 const UploadContext = createContext(null);
 
@@ -39,6 +40,7 @@ export function UploadProvider({ children }) {
       setProgressStage(UPLOAD_STAGES[0].label);
 
       const startTime = Date.now();
+      if (timerRef.current) clearInterval(timerRef.current);
       timerRef.current = setInterval(() => {
         const elapsed = Date.now() - startTime;
         for (let i = UPLOAD_STAGES.length - 1; i >= 0; i--) {
@@ -52,11 +54,13 @@ export function UploadProvider({ children }) {
       try {
         const data = await resumesApi.upload(file, title);
         clearInterval(timerRef.current);
+        timerRef.current = null;
         setIsUploading(false);
         setLastUploaded(data?.resume || null);
 
         qc.invalidateQueries({ queryKey: resumeKeys.list() });
         qc.invalidateQueries({ queryKey: dashboardKey });
+        qc.invalidateQueries({ queryKey: ["analytics"] });
 
         toast.success(
           "Resume parsed & uploaded",
@@ -66,6 +70,7 @@ export function UploadProvider({ children }) {
         return data;
       } catch (err) {
         clearInterval(timerRef.current);
+        timerRef.current = null;
         setIsUploading(false);
         const errMsg = err?.message || "Upload failed. Please try again.";
         setUploadError(errMsg);
@@ -82,7 +87,16 @@ export function UploadProvider({ children }) {
     setUploadFileSize(0);
     setProgressStage("");
     setUploadError(null);
-    if (timerRef.current) clearInterval(timerRef.current);
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+    };
   }, []);
 
   return (
@@ -157,17 +171,22 @@ function GlobalUploadWidget({ isUploading, fileName, stage, lastUploaded, onDism
               <div className="text-xs font-semibold text-[var(--ink)] truncate">
                 {lastUploaded.title || "Resume"} ready!
               </div>
-              <a
-                href={`/resumes/${lastUploaded._id}`}
-                onClick={onDismiss}
-                className="text-[11px] font-medium text-[var(--accent)] hover:underline inline-flex items-center gap-1 mt-0.5"
+              <button
+                type="button"
+                onClick={() => {
+                  router.navigate(`/resumes/${lastUploaded._id}`);
+                  onDismiss();
+                }}
+                className="text-[11px] font-medium text-[var(--accent)] hover:underline inline-flex items-center gap-1 mt-0.5 cursor-pointer"
               >
                 View & score now <ArrowRight size={11} />
-              </a>
+              </button>
             </div>
             <button
+              type="button"
+              aria-label="Dismiss upload notice"
               onClick={onDismiss}
-              className="text-xs text-[var(--ink-muted)] hover:text-[var(--ink)] px-1.5 py-1 rounded"
+              className="text-xs text-[var(--ink-muted)] hover:text-[var(--ink)] px-1.5 py-1 rounded cursor-pointer"
             >
               ✕
             </button>

@@ -1,17 +1,22 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { authApi } from "@/api/auth";
 import AILogo from "@/components/layout/AILogo";
 
 export default function AuthCallback() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { refresh } = useAuth();
+  const handledRef = useRef(false);
 
   useEffect(() => {
+    if (handledRef.current) return;
+    handledRef.current = true;
+
     async function handleCallback() {
-      const token = searchParams.get("token");
+      const code = searchParams.get("code");
       const error = searchParams.get("error");
 
       if (error) {
@@ -19,15 +24,18 @@ export default function AuthCallback() {
         return;
       }
 
-      if (token) {
-        localStorage.setItem("scanmycv_token", token);
-      }
-
       try {
+        if (code) {
+          const data = await authApi.exchangeOAuthCode(code);
+          if (data?.token) {
+            localStorage.setItem("scanmycv_token", data.token);
+          }
+        }
+
         await refresh();
         navigate("/dashboard", { replace: true });
       } catch (err) {
-        console.error("Auth callback refresh failed:", err);
+        console.error("Auth callback exchange failed:", err);
         navigate("/login?error=Session+could+not+be+verified", { replace: true });
       }
     }

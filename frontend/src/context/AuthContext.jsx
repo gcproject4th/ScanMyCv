@@ -67,9 +67,20 @@ export function AuthProvider({ children }) {
     });
   }, [queryClient]);
 
+  const deleteAccount = useCallback(async () => {
+    await authApi.deleteAccount();
+    try {
+      localStorage.removeItem("scanmycv_token");
+    } catch {
+      // Gracefully handle storage errors
+    }
+    setUser(null);
+    queryClient.clear();
+  }, [queryClient]);
+
   return (
     <AuthContext.Provider
-      value={{ user, loading, login, register, logout, refresh, updateProfile }}
+      value={{ user, loading, login, register, logout, refresh, updateProfile, deleteAccount }}
     >
       {children}
     </AuthContext.Provider>

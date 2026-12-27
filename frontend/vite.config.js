@@ -31,6 +31,10 @@ export default defineConfig({
     target: "esnext",
     cssCodeSplit: true,
     chunkSizeWarningLimit: 1000,
+    modulePreload: {
+      resolveDependencies: (_filename, deps) =>
+        deps.filter((d) => !d.includes("vendor-charts") && !d.includes("vendor-pdf")),
+    },
     rollupOptions: {
       output: {
         manualChunks(id) {

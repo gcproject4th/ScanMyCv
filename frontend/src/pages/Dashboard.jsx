@@ -14,7 +14,6 @@ import { AtsGauge } from "@/components/dashboard/AtsGauge";
 import { ProfileCard } from "@/components/dashboard/ProfileCard";
 import { VersionStack } from "@/components/dashboard/VersionStack";
 import { ActivityFeed } from "@/components/dashboard/ActivityFeed";
-import { KeepSharpCard } from "@/components/dashboard/KeepSharpCard";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Button } from "@/components/ui/Button";
@@ -222,9 +221,6 @@ export default function Dashboard() {
             </Card>
           )}
         </div>
-        {/* <div className="lg:col-span-2">
-          <KeepSharpCard />
-        </div> */}
       </div>
     </div>
   );
@@ -261,14 +257,13 @@ function DashboardSkeleton() {
         ))}
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <Skeleton className="lg:col-span-7 h-[300px] rounded-3xl" />
+        <Skeleton className="lg:col-span-6 h-[300px] rounded-3xl" />
         <Skeleton className="lg:col-span-3 h-[300px] rounded-3xl" />
-        <Skeleton className="lg:col-span-2 h-[300px] rounded-3xl" />
+        <Skeleton className="lg:col-span-3 h-[300px] rounded-3xl" />
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <Skeleton className="lg:col-span-7 h-[260px] rounded-3xl" />
-        <Skeleton className="lg:col-span-3 h-[260px] rounded-3xl" />
-        <Skeleton className="lg:col-span-2 h-[260px] rounded-3xl" />
+        <Skeleton className="lg:col-span-5 h-[260px] rounded-3xl" />
       </div>
     </div>
   );

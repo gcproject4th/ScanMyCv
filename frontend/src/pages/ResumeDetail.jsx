@@ -41,8 +41,13 @@ export default function ResumeDetail() {
 
   const [activeVersionId, setActiveVersionId] = useState(null);
   useEffect(() => {
+    setActiveVersionId(null);
+    autoTriggeredRef.current = false;
+  }, [id]);
+
+  useEffect(() => {
     if (!activeVersionId && versions.length) {
-      setActiveVersionId(resume?.currentVersionId || versions[versions.length - 1]._id);
+      setActiveVersionId(resume?.currentVersion || versions[versions.length - 1]._id);
     }
   }, [versions, resume, activeVersionId]);
 
@@ -150,7 +155,7 @@ export default function ResumeDetail() {
         }
         actions={
           <div className="flex items-center gap-2">
-            <Button variant="ghost" onClick={() => nav("/resumes")}>
+            <Button variant="ghost" aria-label="Back to resumes" onClick={() => nav("/resumes")}>
               <ArrowLeft size={14} /><span className="hidden min-[400px]:inline">Back</span>
             </Button>
             <Button
@@ -304,6 +309,7 @@ export default function ResumeDetail() {
               </TabsContent>
               <TabsContent value="rewrites">
                 <BulletRewrites
+                  key={analysis._id || activeVersionId}
                   rewrites={analysis.bulletRewrites}
                   onApply={runApplyRewrites}
                   isApplying={applyRewrites.isPending}
@@ -311,7 +317,7 @@ export default function ResumeDetail() {
                 />
               </TabsContent>
               <TabsContent value="diff">
-                <DiffView resumeId={id} versions={versions} />
+                <DiffView key={id} resumeId={id} versions={versions} />
               </TabsContent>
             </div>
           </Tabs>

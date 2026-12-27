@@ -6,18 +6,28 @@ import Analysis from "../models/Analysis.js";
 export const getActivityData = asyncHandler(async (req, res) => {
   const userId = req.user._id;
 
+  const limit = Math.min(Math.max(Number(req.query.limit) || 100, 1), 200);
+
   // 1. Fetch user resumes
-  const resumes = await Resume.find({ userId }).lean();
+  const resumes = await Resume.find({ userId })
+    .select("_id title createdAt")
+    .sort({ createdAt: -1 })
+    .limit(limit)
+    .lean();
   const resumeIds = resumes.map((r) => r._id);
   const resumeMap = new Map(resumes.map((r) => [r._id.toString(), r]));
 
-  // 2. Fetch versions and analyses in parallel
+  // 2. Fetch versions and analyses in parallel with bounded limit
   const [versions, analyses] = await Promise.all([
     ResumeVersion.find({ resumeId: { $in: resumeIds } })
       .select("_id resumeId label versionNumber sourceType createdAt")
+      .sort({ createdAt: -1 })
+      .limit(limit)
       .lean(),
     Analysis.find({ userId })
       .select("_id resumeId versionId atsScore createdAt")
+      .sort({ createdAt: -1 })
+      .limit(limit)
       .lean(),
   ]);
 

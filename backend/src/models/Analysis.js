@@ -4,7 +4,7 @@ import mongoose from 'mongoose'
 const issueSchema = new mongoose.Schema(
     {
         title: { type: String, required: true },
-        severity: { type: String, enum: ['low', "medium", "midium", "high"], default: "medium" },
+        severity: { type: String, enum: ['low', 'medium', 'high'], default: "medium" },
         explanation: String,
         fix: String,
     },{ _id: false}
@@ -81,13 +81,17 @@ const analysisSchema = new mongoose.Schema(
             default: ""
         },
         model: {type: String , required: true},
-        proptTokens: Number,
+        promptTokens: Number,
         responseTokens: Number,
     },
     { 
         timestamps: true 
     }
 )
+
+analysisSchema.index({ versionId: 1, contentHash: 1, model: 1, createdAt: -1 });
+analysisSchema.index({ userId: 1, createdAt: -1 });
+analysisSchema.index({ resumeId: 1, versionId: 1, createdAt: -1 });
 
 export default mongoose.model('Analysis', analysisSchema)
 

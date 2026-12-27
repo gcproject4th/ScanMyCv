@@ -67,9 +67,13 @@ export const getGoogleUserFromCode = async (code) => {
 
   const profile = await userResponse.json();
 
+  if (!profile.email || profile.email_verified === false) {
+    throw ApiError.badRequest("Your Google account must have a verified email address");
+  }
+
   return {
     providerId: profile.sub,
-    email: profile.email?.toLowerCase(),
+    email: profile.email.toLowerCase(),
     name: profile.name || profile.given_name || "User",
     avatar: profile.picture || "",
   };
@@ -146,33 +150,32 @@ export const getGitHubUserFromCode = async (code) => {
 
   const profile = await userResponse.json();
 
-  // 3. GitHub users frequently have private emails; fetch verified emails
-  let email = profile.email;
-  if (!email) {
-    try {
-      const emailsResponse = await fetch("https://api.github.com/user/emails", {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          "User-Agent": "ScanMyCv-Application",
-          Accept: "application/vnd.github.v3+json",
-        },
-      });
+  // 3. Always resolve a verified email from GitHub /user/emails before trusting profile.email
+  let email = null;
+  try {
+    const emailsResponse = await fetch("https://api.github.com/user/emails", {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "User-Agent": "ScanMyCv-Application",
+        Accept: "application/vnd.github.v3+json",
+      },
+    });
 
-      if (emailsResponse.ok) {
-        const emails = await emailsResponse.json();
-        // Pick primary verified email, or first verified email, or first available email
-        const primary = emails.find((e) => e.primary && e.verified) || emails.find((e) => e.verified) || emails[0];
-        if (primary) {
-          email = primary.email;
-        }
+    if (emailsResponse.ok) {
+      const emails = await emailsResponse.json();
+      const primary =
+        emails.find((e) => e.primary && e.verified) ||
+        emails.find((e) => e.verified);
+      if (primary) {
+        email = primary.email;
       }
-    } catch (e) {
-      console.warn("Could not fetch user emails from GitHub:", e.message);
     }
+  } catch (e) {
+    console.warn("Could not fetch user emails from GitHub:", e.message);
   }
 
   if (!email) {
-    throw ApiError.badRequest("Could not retrieve a valid email address from your GitHub account");
+    throw ApiError.badRequest("Your GitHub account must have a verified email address");
   }
 
   return {

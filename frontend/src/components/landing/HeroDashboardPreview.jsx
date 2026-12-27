@@ -21,7 +21,7 @@ export function HeroDashboardPreview() {
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
-        className="absolute top-6 left-1/2 -translate-x-1/2 w-[280px] sm:w-[300px] rounded-[22px] border border-white/[0.08] shadow-[0_24px_60px_-12px_rgba(0,0,0,0.6)] p-5 overflow-hidden"
+        className="absolute top-11 sm:top-6 left-1/2 -translate-x-1/2 w-[280px] sm:w-[300px] rounded-[22px] border border-white/[0.08] shadow-[0_24px_60px_-12px_rgba(0,0,0,0.6)] p-5 overflow-hidden"
         style={{
           background:
             "linear-gradient(160deg, #1F2A24 0%, #16181D 45%, #0F1115 100%)",
@@ -179,7 +179,7 @@ export function HeroDashboardPreview() {
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.7, ease: [0.16, 1, 0.3, 1] }}
-        className="absolute top-2 right-2 sm:right-6 flex flex-col gap-1.5 items-end"
+        className="absolute top-0 inset-x-0 sm:inset-x-auto sm:top-2 sm:right-6 flex flex-row sm:flex-col justify-center sm:justify-start gap-1.5 sm:items-end"
       >
         {["React", "TypeScript", "AWS"].map((k, i) => (
           <motion.div

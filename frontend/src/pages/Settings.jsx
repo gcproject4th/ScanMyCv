@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { Sun, Moon, Check } from "lucide-react";
+import { useEffect, useId, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Sun, Moon, Check, Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
@@ -11,9 +12,9 @@ import { useToast } from "@/context/UIContext";
 import { authApi } from "@/api/auth";
 import { cn } from "@/lib/utils";
 
-function FieldLabel({ children }) {
+function FieldLabel({ htmlFor, children }) {
   return (
-    <label className="text-xs font-medium text-[var(--ink-muted)] mb-1.5 block">
+    <label htmlFor={htmlFor} className="text-xs font-medium text-[var(--ink-muted)] mb-1.5 block">
       {children}
     </label>
   );
@@ -24,6 +25,12 @@ function ProfileSection() {
   const toast = useToast();
   const [name, setName] = useState(user?.name || "");
   const [saving, setSaving] = useState(false);
+  const nameId = useId();
+  const emailId = useId();
+
+  useEffect(() => {
+    setName(user?.name || "");
+  }, [user?.name]);
 
   const dirty = name.trim() !== (user?.name || "") && name.trim().length > 0;
 
@@ -71,8 +78,9 @@ function ProfileSection() {
         </div>
 
         <div>
-          <FieldLabel>Full name</FieldLabel>
+          <FieldLabel htmlFor={nameId}>Full name</FieldLabel>
           <Input
+            id={nameId}
             value={name}
             onChange={(e) => setName(e.target.value)}
             maxLength={80}
@@ -81,8 +89,8 @@ function ProfileSection() {
         </div>
 
         <div>
-          <FieldLabel>Email</FieldLabel>
-          <Input value={user?.email || ""} disabled />
+          <FieldLabel htmlFor={emailId}>Email</FieldLabel>
+          <Input id={emailId} value={user?.email || ""} disabled />
           <p className="text-[11px] text-[var(--ink-muted)] mt-1.5">
             Email changes aren&apos;t supported yet.
           </p>
@@ -170,16 +178,22 @@ function AppearanceSection() {
 }
 
 function PasswordSection() {
+  const { user, refresh } = useAuth();
   const toast = useToast();
   const [currentPassword, setCurrent] = useState("");
   const [newPassword, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
   const [saving, setSaving] = useState(false);
 
+  const curId = useId();
+  const nextId = useId();
+  const confirmId = useId();
+
+  const needsCurrentPassword = user?.hasPassword ?? user?.authProvider === "local";
   const newTooShort = newPassword.length > 0 && newPassword.length < 8;
   const mismatch = confirm.length > 0 && confirm !== newPassword;
   const canSubmit =
-    currentPassword.length > 0 &&
+    (!needsCurrentPassword || currentPassword.length > 0) &&
     newPassword.length >= 8 &&
     confirm === newPassword &&
     !saving;
@@ -189,13 +203,24 @@ function PasswordSection() {
     if (!canSubmit) return;
     setSaving(true);
     try {
-      await authApi.changePassword({ currentPassword, newPassword });
-      toast.success("Password changed");
+      const res = await authApi.changePassword({
+        ...(needsCurrentPassword ? { currentPassword } : {}),
+        newPassword,
+      });
+      if (res?.token) {
+        try {
+          localStorage.setItem("scanmycv_token", res.token);
+        } catch {
+          /* ignore storage errors */
+        }
+      }
+      await refresh();
+      toast.success(needsCurrentPassword ? "Password changed" : "Password set");
       setCurrent("");
       setNext("");
       setConfirm("");
     } catch (err) {
-      toast.error("Couldn't change password", err?.message);
+      toast.error("Couldn't update password", err?.message);
     } finally {
       setSaving(false);
     }
@@ -205,28 +230,35 @@ function PasswordSection() {
     <Card padding="lg" className="max-w-2xl">
       <CardHeader>
         <div>
-          <CardTitle className="text-base">Password</CardTitle>
+          <CardTitle className="text-base">
+            {needsCurrentPassword ? "Password" : "Set a Password"}
+          </CardTitle>
           <CardDescription className="mt-1">
-            Use at least 8 characters. Mix letters, numbers, and a symbol for a stronger
-            password.
+            {needsCurrentPassword
+              ? "Use at least 8 characters. Mix letters, numbers, and a symbol for a stronger password."
+              : "Add an optional email password as a backup alongside your OAuth sign-in."}
           </CardDescription>
         </div>
       </CardHeader>
 
       <form onSubmit={onSubmit} className="space-y-4">
-        <div>
-          <FieldLabel>Current password</FieldLabel>
-          <Input
-            type="password"
-            value={currentPassword}
-            onChange={(e) => setCurrent(e.target.value)}
-            autoComplete="current-password"
-          />
-        </div>
+        {needsCurrentPassword && (
+          <div>
+            <FieldLabel htmlFor={curId}>Current password</FieldLabel>
+            <Input
+              id={curId}
+              type="password"
+              value={currentPassword}
+              onChange={(e) => setCurrent(e.target.value)}
+              autoComplete="current-password"
+            />
+          </div>
+        )}
 
         <div>
-          <FieldLabel>New password</FieldLabel>
+          <FieldLabel htmlFor={nextId}>New password</FieldLabel>
           <Input
+            id={nextId}
             type="password"
             value={newPassword}
             onChange={(e) => setNext(e.target.value)}
@@ -240,8 +272,9 @@ function PasswordSection() {
         </div>
 
         <div>
-          <FieldLabel>Confirm new password</FieldLabel>
+          <FieldLabel htmlFor={confirmId}>Confirm new password</FieldLabel>
           <Input
+            id={confirmId}
             type="password"
             value={confirm}
             onChange={(e) => setConfirm(e.target.value)}
@@ -256,10 +289,95 @@ function PasswordSection() {
 
         <div className="flex justify-end pt-2">
           <Button type="submit" disabled={!canSubmit}>
-            {saving ? "Updating..." : "Update password"}
+            {saving
+              ? "Saving..."
+              : needsCurrentPassword
+                ? "Update password"
+                : "Set password"}
           </Button>
         </div>
       </form>
+    </Card>
+  );
+}
+
+function DangerZoneSection() {
+  const { deleteAccount } = useAuth();
+  const toast = useToast();
+  const nav = useNavigate();
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [confirmText, setConfirmText] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const deleteInputId = useId();
+
+  async function onDelete(e) {
+    e.preventDefault();
+    if (confirmText.trim().toUpperCase() !== "DELETE") return;
+    setDeleting(true);
+    try {
+      await deleteAccount();
+      toast.info("Account deleted");
+      nav("/", { replace: true });
+    } catch (err) {
+      toast.error("Couldn't delete account", err?.message);
+      setDeleting(false);
+    }
+  }
+
+  return (
+    <Card padding="lg" className="max-w-2xl border-[var(--danger)]/30">
+      <CardHeader>
+        <div>
+          <CardTitle className="text-base text-[var(--danger)]">Delete Account</CardTitle>
+          <CardDescription className="mt-1">
+            Permanently remove your profile, uploaded resumes, version history, and AI analyses.
+          </CardDescription>
+        </div>
+      </CardHeader>
+
+      {!confirmOpen ? (
+        <Button
+          type="button"
+          variant="outline"
+          className="text-[var(--danger)] border-[var(--danger)]/40 hover:bg-[var(--danger)]/10"
+          onClick={() => setConfirmOpen(true)}
+        >
+          <Trash2 size={14} /> Delete my account
+        </Button>
+      ) : (
+        <form onSubmit={onDelete} className="space-y-3 pt-1">
+          <FieldLabel htmlFor={deleteInputId}>
+            Type <span className="font-mono font-semibold text-[var(--ink)]">DELETE</span> to confirm permanent removal
+          </FieldLabel>
+          <Input
+            id={deleteInputId}
+            value={confirmText}
+            onChange={(e) => setConfirmText(e.target.value)}
+            placeholder="DELETE"
+            autoComplete="off"
+          />
+          <div className="flex items-center gap-2 pt-1">
+            <Button
+              type="submit"
+              disabled={confirmText.trim().toUpperCase() !== "DELETE" || deleting}
+              className="bg-[var(--danger)] text-white hover:opacity-90"
+            >
+              {deleting ? "Deleting..." : "Confirm permanent deletion"}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={deleting}
+              onClick={() => {
+                setConfirmOpen(false);
+                setConfirmText("");
+              }}
+            >
+              Cancel
+            </Button>
+          </div>
+        </form>
+      )}
     </Card>
   );
 }
@@ -281,9 +399,12 @@ export default function Settings() {
           <TabsTrigger value="password">Password</TabsTrigger>
         </TabsList>
 
-        <div className="mt-6">
+        <div className="mt-6 space-y-6">
           <TabsContent value="profile">
-            <ProfileSection />
+            <div className="space-y-6">
+              <ProfileSection />
+              <DangerZoneSection />
+            </div>
           </TabsContent>
           <TabsContent value="appearance">
             <AppearanceSection />

@@ -6,6 +6,7 @@ import { AuthProvider } from "@/context/AuthContext";
 import { UIProvider } from "@/context/UIContext";
 import { UploadProvider } from "@/context/UploadContext";
 import { router } from "@/routes";
+import { getApiBaseUrl } from "@/api/client";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -20,8 +21,9 @@ const queryClient = new QueryClient({
 
 export default function App() {
   useEffect(() => {
-    // Predictive background warm-up: triggers gentle wake-up if backend is cold
-    fetch("/api/health", { priority: "low" }).catch(() => {});
+    // Predictive background warm-up against the configured backend origin
+    const healthUrl = `${getApiBaseUrl().replace(/\/$/, "")}/health`;
+    fetch(healthUrl, { priority: "low" }).catch(() => {});
   }, []);
 
   return (

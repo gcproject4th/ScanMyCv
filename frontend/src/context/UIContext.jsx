@@ -12,7 +12,7 @@ const VARIANTS = {
   },
   error: {
     icon: AlertCircle,
-    iconClass: "text-[var(--danger)] bg-[#F8E3E0]",
+    iconClass: "text-[var(--danger)] bg-[var(--danger)]/15",
   },
   info: {
     icon: Info,
@@ -87,7 +87,12 @@ export function useUI() {
 
 function ToastViewport({ toasts, dismiss }) {
   return (
-    <div className="pointer-events-none fixed top-5 right-5 z-50 flex flex-col gap-2.5 w-[360px] max-w-[calc(100vw-32px)]">
+    <div
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+      className="pointer-events-none fixed top-5 right-5 z-50 flex flex-col gap-2.5 w-[360px] max-w-[calc(100vw-32px)]"
+    >
       <AnimatePresence initial={false}>
         {toasts.map((t) => {
           const variant = VARIANTS[t.variant] || VARIANTS.info;

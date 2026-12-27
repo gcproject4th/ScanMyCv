@@ -22,12 +22,13 @@ describe("HTTP API & Security Contracts", () => {
   });
 
   describe("Health, Security Headers, CORS & 404 Handling", () => {
-    it("GET /api/health returns 200 with status payload and Helmet security headers", async () => {
+    it("GET /api/health returns 503 degraded when DB is disconnected and includes Helmet security headers", async () => {
       const res = await request(app).get("/api/health");
 
-      assert.equal(res.status, 200);
-      assert.equal(res.body.status, "ok");
+      assert.equal(res.status, 503);
+      assert.equal(res.body.status, "degraded");
       assert.equal(res.body.db, "disconnected");
+      assert.equal(res.body.memory, undefined);
       assert.equal(res.headers["x-content-type-options"], "nosniff");
     });
 

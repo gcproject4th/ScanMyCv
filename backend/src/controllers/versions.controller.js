@@ -6,17 +6,20 @@ import Analysis from "../models/Analysis.js";
 export const getVersionsData = asyncHandler(async (req, res) => {
   const userId = req.user._id;
 
+  const limit = Math.min(Math.max(Number(req.query.limit) || 150, 1), 300);
+
   // 1. Fetch user resumes
-  const resumes = await Resume.find({ userId }).lean();
+  const resumes = await Resume.find({ userId }).select("_id title").lean();
   const resumeIds = resumes.map((r) => r._id);
   const resumesMap = new Map(resumes.map((r) => [r._id.toString(), r]));
 
-  // 2. Fetch versions related to user's resumes
+  // 2. Fetch versions related to user's resumes with bounded limit
   const versions = await ResumeVersion.find({ resumeId: { $in: resumeIds } })
     .select(
       "_id resumeId label versionNumber sourceType createdAt latestAnalysisId parentVersionId"
     )
     .sort({ createdAt: -1 })
+    .limit(limit)
     .lean();
 
   // 3. Fetch linked analyses for ATS scores

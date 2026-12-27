@@ -9,6 +9,7 @@ export const getApiBaseUrl = () => baseURL;
 
 export const apiClient = axios.create({
   baseURL,
+  timeout: 60000,
   withCredentials: true, // Crucial for HTTP-only JWT cookies across domains
   headers: {
     "Content-Type": "application/json",
@@ -37,12 +38,12 @@ apiClient.interceptors.response.use(
       status === 401 && /^Request failed with status code 401$/i.test(rawMsg)
         ? "Invalid email or password"
         : rawMsg;
-    return Promise.reject({
+    const apiErr = Object.assign(new Error(message), {
       status,
-      message,
       details: err.response?.data?.details || err.response?.data?.error?.details,
       original: err,
     });
+    return Promise.reject(apiErr);
   }
 );
 

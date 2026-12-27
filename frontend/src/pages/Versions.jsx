@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Layers, FileText, PenLine, ChevronRight, Search } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card } from "@/components/ui/Card";
@@ -17,7 +17,6 @@ const FILTERS = [
 ];
 
 export default function Versions() {
-  const nav = useNavigate();
   const { data, isLoading, error } = useAllVersions();
   const [filter, setFilter] = useState("all");
   const [query, setQuery] = useState("");
@@ -105,11 +104,7 @@ export default function Versions() {
       ) : (
         <div className="space-y-3">
           {filtered.map((v) => (
-            <VersionRow
-              key={v.id}
-              version={v}
-              onClick={() => nav(`/resumes/${v.resumeId}`)}
-            />
+            <VersionRow key={v.id} version={v} />
           ))}
         </div>
       )}
@@ -117,54 +112,59 @@ export default function Versions() {
   );
 }
 
-function VersionRow({ version, onClick }) {
+function VersionRow({ version }) {
   const isUpload = version.sourceType === "upload";
   return (
-    <Card onClick={onClick} className="cursor-pointer flex items-center gap-4">
-      <div
-        className={cn(
-          "h-12 w-12 rounded-2xl flex items-center justify-center shrink-0",
-          isUpload
-            ? "bg-[var(--surface-2)] text-[var(--ink-muted)]"
-            : "bg-[var(--accent-soft)] text-[var(--accent-strong)]"
+    <Link
+      to={`/resumes/${version.resumeId}`}
+      className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/40"
+    >
+      <Card className="cursor-pointer flex items-center gap-4">
+        <div
+          className={cn(
+            "h-12 w-12 rounded-2xl flex items-center justify-center shrink-0",
+            isUpload
+              ? "bg-[var(--surface-2)] text-[var(--ink-muted)]"
+              : "bg-[var(--accent-soft)] text-[var(--accent-strong)]"
+          )}
+        >
+          {isUpload ? <FileText size={18} /> : <PenLine size={18} />}
+        </div>
+
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="font-display text-base font-semibold tabular">
+              {version.label}
+            </span>
+            <span className="text-[var(--ink-muted)] text-sm truncate">
+              {version.resumeTitle}
+            </span>
+          </div>
+          <div className="text-xs text-[var(--ink-muted)] mt-0.5">
+            {isUpload ? "Uploaded" : "Rewritten"} {relativeTime(version.createdAt)}
+          </div>
+        </div>
+
+        {version.score != null ? (
+          <div className="text-right shrink-0">
+            <div className="font-display tabular text-xl font-semibold">
+              {version.score}
+            </div>
+            <div className="text-[10px] uppercase tracking-wide text-[var(--ink-muted)]">
+              ATS
+            </div>
+          </div>
+        ) : (
+          <Badge tone="neutral">No score</Badge>
         )}
-      >
-        {isUpload ? <FileText size={18} /> : <PenLine size={18} />}
-      </div>
 
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className="font-display text-base font-semibold tabular">
-            {version.label}
-          </span>
-          <span className="text-[var(--ink-muted)] text-sm truncate">
-            {version.resumeTitle}
-          </span>
-        </div>
-        <div className="text-xs text-[var(--ink-muted)] mt-0.5">
-          {isUpload ? "Uploaded" : "Rewritten"} {relativeTime(version.createdAt)}
-        </div>
-      </div>
+        <Badge tone={isUpload ? "neutral" : "accent"} className="capitalize">
+          {version.sourceType}
+        </Badge>
 
-      {version.score != null ? (
-        <div className="text-right shrink-0">
-          <div className="font-display tabular text-xl font-semibold">
-            {version.score}
-          </div>
-          <div className="text-[10px] uppercase tracking-wide text-[var(--ink-muted)]">
-            ATS
-          </div>
-        </div>
-      ) : (
-        <Badge tone="neutral">No score</Badge>
-      )}
-
-      <Badge tone={isUpload ? "neutral" : "accent"} className="capitalize">
-        {version.sourceType}
-      </Badge>
-
-      <ChevronRight size={16} className="text-[var(--ink-muted)]" />
-    </Card>
+        <ChevronRight size={16} className="text-[var(--ink-muted)]" />
+      </Card>
+    </Link>
   );
 }
 

@@ -141,20 +141,25 @@ export const createResume = asyncHandler(async (req, res) => {
     latestVersionNumber: 1,
   });
 
-  const version = await ResumeVersion.create({
-    resumeId: resume._id,
-    versionNumber: 1,
-    label: "V1",
-    rawText: text,
-    parsedSections,
-    sourceType: "upload",
-    parentVersionId: null,
-  });
+  try {
+    const version = await ResumeVersion.create({
+      resumeId: resume._id,
+      versionNumber: 1,
+      label: "V1",
+      rawText: text,
+      parsedSections,
+      sourceType: "upload",
+      parentVersionId: null,
+    });
 
-  resume.currentVersion = version._id;
-  await resume.save();
+    resume.currentVersion = version._id;
+    await resume.save();
 
-  res.status(201).json({ resume, version, meta });
+    res.status(201).json({ resume, version, meta });
+  } catch (err) {
+    await Resume.deleteOne({ _id: resume._id }).catch(() => {});
+    throw err;
+  }
 });
 
 /**
@@ -162,8 +167,10 @@ export const createResume = asyncHandler(async (req, res) => {
  * @route   GET /api/resumes
  */
 export const getAllResumes = asyncHandler(async (req, res) => {
+  const limit = Math.min(Math.max(Number(req.query.limit) || 100, 1), 200);
   const resumes = await Resume.find({ userId: req.user._id })
     .sort({ updatedAt: -1 })
+    .limit(limit)
     .lean();
   res.json({ resumes });
 });
@@ -184,7 +191,10 @@ export const getResumeById = asyncHandler(async (req, res) => {
     if ((!p.experience?.length || !p.skills?.length) && v.rawText) {
       const repaired = parseResumeLocally(v.rawText);
       v.parsedSections = repaired;
-      ResumeVersion.updateOne({ _id: v._id }, { $set: { parsedSections: repaired } }).exec();
+      await ResumeVersion.updateOne(
+        { _id: v._id },
+        { $set: { parsedSections: repaired } }
+      ).catch((err) => console.warn("[Self-Heal Warning]:", err.message));
     }
     delete v.rawText;
   }
@@ -327,11 +337,13 @@ export const getVersionAnalysis = asyncHandler(async (req, res) => {
  */
 export const getAllAnalyses = asyncHandler(async (req, res) => {
   const resume = await loadOwnResume(req);
-  const analysis = await Analysis.find({ resumeId: resume._id })
+  const limit = Math.min(Math.max(Number(req.query.limit) || 100, 1), 200);
+  const analyses = await Analysis.find({ resumeId: resume._id })
     .sort({ createdAt: -1 })
+    .limit(limit)
     .lean();
 
-  res.json({ analysis });
+  res.json({ analyses, analysis: analyses });
 });
 
 /**
@@ -382,15 +394,30 @@ export const applyRewrites = asyncHandler(async (req, res) => {
   const reparsed = await parseResume(newRaw);
   const finalParsed = looksEmpty(reparsed) ? patchedFromBase : reparsed;
 
-  // Find highest version number directly from MongoDB
+  // Atomically reserve the next monotonically increasing versionNumber
   const latestVersionDoc = await ResumeVersion.findOne({ resumeId: resume._id })
     .sort({ versionNumber: -1 })
     .select("versionNumber")
     .lean();
 
-  const currentHighest =
-    latestVersionDoc?.versionNumber || resume.latestVersionNumber || 0;
-  const nextNumber = currentHighest + 1;
+  const floorNumber = Math.max(
+    latestVersionDoc?.versionNumber || 0,
+    resume.latestVersionNumber || 0
+  );
+
+  // Sync floor if historical versions outpaced counter, then reserve nextNumber atomically
+  await Resume.updateOne(
+    { _id: resume._id, latestVersionNumber: { $lt: floorNumber } },
+    { $set: { latestVersionNumber: floorNumber } }
+  );
+
+  const reservedResume = await Resume.findOneAndUpdate(
+    { _id: resume._id },
+    { $inc: { latestVersionNumber: 1 } },
+    { new: true }
+  );
+
+  const nextNumber = reservedResume?.latestVersionNumber || floorNumber + 1;
 
   const nextVersion = await ResumeVersion.create({
     resumeId: resume._id,
@@ -402,9 +429,10 @@ export const applyRewrites = asyncHandler(async (req, res) => {
     parentVersionId: baseVersion._id,
   });
 
-  resume.latestVersionNumber = nextNumber;
-  resume.currentVersion = nextVersion._id;
-  await resume.save();
+  await Resume.updateOne(
+    { _id: resume._id },
+    { $set: { currentVersion: nextVersion._id } }
+  );
 
   res.status(201).json({
     version: nextVersion,
@@ -576,18 +604,23 @@ AWS Certified Solutions Architect – Associate (Amazon Web Services, 2023)`;
     latestVersionNumber: 1,
   });
 
-  const version = await ResumeVersion.create({
-    resumeId: resume._id,
-    versionNumber: 1,
-    label: "V1",
-    rawText: sampleRawText,
-    parsedSections: sampleSections,
-    sourceType: "sample",
-    parentVersionId: null,
-  });
+  try {
+    const version = await ResumeVersion.create({
+      resumeId: resume._id,
+      versionNumber: 1,
+      label: "V1",
+      rawText: sampleRawText,
+      parsedSections: sampleSections,
+      sourceType: "sample",
+      parentVersionId: null,
+    });
 
-  resume.currentVersion = version._id;
-  await resume.save();
+    resume.currentVersion = version._id;
+    await resume.save();
 
-  res.status(201).json({ resume, version });
+    res.status(201).json({ resume, version });
+  } catch (err) {
+    await Resume.deleteOne({ _id: resume._id }).catch(() => {});
+    throw err;
+  }
 });

@@ -1,53 +1,87 @@
-import { useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { Link } from "react-router-dom";
 import { FileText, ChevronRight, Trash2, Layers } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 import { relativeTime } from "@/lib/utils";
 import { useDeleteResume } from "@/hooks/useResumes";
 
 export function ResumeRow({ resume }) {
-  const nav = useNavigate();
   const del = useDeleteResume();
+  const [confirming, setConfirming] = useState(false);
 
-  async function remove(e) {
-    e.stopPropagation();
-    if (!confirm("Delete this resume and all its versions?")) return;
+  async function confirmRemove() {
     await del.mutateAsync(resume._id);
+    setConfirming(false);
   }
 
   return (
-    <Card
-      onClick={() => nav(`/resumes/${resume._id}`)}
-      className="cursor-pointer flex items-center gap-4"
-    >
-      <div className="h-12 w-12 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent-strong)] flex items-center justify-center shrink-0">
-        <FileText size={18} />
-      </div>
-
-      <div className="flex-1 min-w-0">
-        <div className="font-display text-base font-semibold truncate">
-          {resume.title}
-        </div>
-        <div className="text-xs text-[var(--ink-muted)] mt-0.5">
-          Updated {relativeTime(resume.updatedAt)}
-        </div>
-      </div>
-
-      <Badge tone="neutral" className="gap-1">
-        <Layers size={11} />
-        {resume.latestVersionNumber || 1} version{(resume.latestVersionNumber || 1) > 1 ? "s" : ""}
-      </Badge>
-
-      <button
-        onClick={remove}
-        disabled={del.isPending}
-        className="h-9 w-9 rounded-full hover:bg-[var(--surface-2)] flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--danger)] transition-colors cursor-pointer"
-        title="Delete"
+    <Card className="flex items-center gap-4">
+      <Link
+        to={`/resumes/${resume._id}`}
+        className="flex items-center gap-4 flex-1 min-w-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/40"
       >
-        <Trash2 size={15} />
-      </button>
+        <div className="h-12 w-12 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent-strong)] flex items-center justify-center shrink-0">
+          <FileText size={18} />
+        </div>
 
-      <ChevronRight size={16} className="text-[var(--ink-muted)]" />
+        <div className="flex-1 min-w-0">
+          <div className="font-display text-base font-semibold truncate">
+            {resume.title}
+          </div>
+          <div className="text-xs text-[var(--ink-muted)] mt-0.5">
+            Updated {relativeTime(resume.updatedAt)}
+          </div>
+        </div>
+
+        <Badge tone="neutral" className="gap-1 shrink-0">
+          <Layers size={11} />
+          {resume.latestVersionNumber || 1} version{(resume.latestVersionNumber || 1) > 1 ? "s" : ""}
+        </Badge>
+      </Link>
+
+      {confirming ? (
+        <div className="flex items-center gap-1.5 shrink-0">
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            disabled={del.isPending}
+            onClick={() => setConfirming(false)}
+          >
+            Cancel
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            disabled={del.isPending}
+            onClick={confirmRemove}
+            className="bg-[var(--danger)] text-white hover:opacity-90"
+          >
+            {del.isPending ? "..." : "Delete"}
+          </Button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setConfirming(true)}
+          disabled={del.isPending}
+          className="h-9 w-9 rounded-full hover:bg-[var(--surface-2)] flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--danger)] transition-colors cursor-pointer shrink-0"
+          title={`Delete ${resume.title}`}
+          aria-label={`Delete ${resume.title}`}
+        >
+          <Trash2 size={15} />
+        </button>
+      )}
+
+      <Link
+        to={`/resumes/${resume._id}`}
+        aria-label={`Open ${resume.title}`}
+        className="text-[var(--ink-muted)] hover:text-[var(--ink)] shrink-0"
+      >
+        <ChevronRight size={16} />
+      </Link>
     </Card>
   );
 }

@@ -94,11 +94,13 @@ export const getDashboardData = asyncHandler(async (req, res) => {
     });
   }
 
-  // 4. Fetch All Analyses & Calculate KPIs
-  const allAnalyses = await Analysis.find({ userId })
+  // 4. Fetch Recent Analyses (bounded window) & Calculate KPIs
+  const recentWindowAnalyses = await Analysis.find({ userId })
     .select("atsScore issues keywordsPresent keywordsMissing resumeId createdAt")
-    .sort({ createdAt: 1 })
+    .sort({ createdAt: -1 })
+    .limit(20)
     .lean();
+  const allAnalyses = recentWindowAnalyses.reverse();
 
   const latestAnalysis = allAnalyses[allAnalyses.length - 1] || null;
   const prevAnalysis = allAnalyses[allAnalyses.length - 2] || null;

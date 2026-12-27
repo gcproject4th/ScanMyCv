@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { ArrowRight, Loader2, Sparkles, Wand2, Info, GitCompare } from "lucide-react";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/Card";
@@ -97,6 +97,10 @@ export function BulletRewrites({ rewrites, onApply, isApplying, error }) {
   const ids = useMemo(() => rewrites.map((r) => r._id).filter(Boolean), [rewrites]);
   const [selected, setSelected] = useState(() => new Set(ids));
   const [diffMode, setDiffMode] = useState(true);
+
+  useEffect(() => {
+    setSelected(new Set(ids));
+  }, [ids]);
 
   const allSelected = selected.size === ids.length && ids.length > 0;
   const someSelected = selected.size > 0;

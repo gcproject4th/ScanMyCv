@@ -5,12 +5,12 @@ import mongoose from "mongoose";
 const router = express.Router();
 router.get("/", (req, res) => {
     const status = ["disconnected", "connected", "connecting", "disconnecting"];
-    res.json({
-        status: "ok",
+    const dbState = mongoose.connection.readyState;
+    const isReady = dbState === 1;
+    res.status(isReady ? 200 : 503).json({
+        status: isReady ? "ok" : "degraded",
         uptime: Math.floor(process.uptime()),
-        memory: `${Math.round(process.memoryUsage().heapUsed / 1024 / 1024)}MB`,
-        environment: process.env.NODE_ENV || "development",
-        db: status[mongoose.connection.readyState] || "unknown",
+        db: status[dbState] || "unknown",
         timestamp: new Date().toISOString(),
     });
 });

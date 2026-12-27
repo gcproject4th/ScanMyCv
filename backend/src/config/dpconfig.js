@@ -3,10 +3,10 @@ import {ENV} from "./ENV.js";
 
 const connectDB = async () => {
     try {
-       await mongoose.connect(ENV.mongoUrl);
-        // console.log('MongoDB connected');
+        await mongoose.connect(ENV.mongoUrl);
     } catch (error) {
-        console.log('Error in DB connection', error);
+        console.error('Error in DB connection', error);
+        throw error;
     }
 }
 

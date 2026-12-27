@@ -4,10 +4,17 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { UIProvider } from "@/context/UIContext";
 import { UploadProvider, useUploadManager } from "@/context/UploadContext";
 import { resumesApi } from "@/api/resumes";
+import { router } from "@/routes";
 
 vi.mock("@/api/resumes", () => ({
   resumesApi: {
     upload: vi.fn(),
+  },
+}));
+
+vi.mock("@/routes", () => ({
+  router: {
+    navigate: vi.fn(),
   },
 }));
 
@@ -41,7 +48,7 @@ describe("UploadProvider router-isolation & widget resilience", () => {
     vi.clearAllMocks();
   });
 
-  it("mounts outside RouterProvider without crashing and renders safe anchor link on upload success", async () => {
+  it("mounts outside RouterProvider without crashing and navigates via SPA router on upload success", async () => {
     resumesApi.upload.mockResolvedValueOnce({
       resume: { _id: "resume-999", title: "Daksh_CV" },
     });
@@ -57,8 +64,9 @@ describe("UploadProvider router-isolation & widget resilience", () => {
       expect(screen.getByText("Daksh_CV ready!")).toBeInTheDocument();
     });
 
-    const link = screen.getByRole("link", { name: /View & score now/i });
-    expect(link).toHaveAttribute("href", "/resumes/resume-999");
+    const btn = screen.getByRole("button", { name: /View & score now/i });
+    btn.click();
+    expect(router.navigate).toHaveBeenCalledWith("/resumes/resume-999");
   });
 
   it("captures upload errors cleanly without breaking the floating widget", async () => {

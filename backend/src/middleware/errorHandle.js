@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/node";
 import ApiError from "../utils/ApiError.js";
 import {ENV} from "../config/ENV.js";
 const errorHandler = (err, req, res, _next) => {
@@ -12,11 +13,11 @@ const errorHandler = (err, req, res, _next) => {
         details = Object.values(err.errors).map((error) => error.message);
     }
     else if (err.code === 11000) {
-        // Handle Mongoose duplicate key error
-        const field = Object.keys(err.keyValue)[0];
+        // Handle Mongoose duplicate key error without leaking conflicting record values
+        const field = err.keyValue ? Object.keys(err.keyValue)[0] : "field";
         statusCode = 409;
         message = `${field} already exists`;
-        details = { field, value: err.keyValue[field] };
+        details = { field };
     } else if (err.name === "CastError") {
         // Handle Mongoose cast errors (invalid ObjectId)
         statusCode = 400;
@@ -27,9 +28,12 @@ const errorHandler = (err, req, res, _next) => {
         details = err.issues;
     }
 
-    // Log unexpected errors
+    // Log unexpected errors and report to Sentry when configured
     if (statusCode >= 500) {
         console.error(`[${req.method} ${req.originalUrl}]`, err);
+        if (process.env.SENTRY_DSN) {
+            Sentry.captureException(err);
+        }
     }
 
         // Send error response

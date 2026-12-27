@@ -57,7 +57,7 @@ export function CommandPalette({ open, onClose }) {
     }
   }, [open]);
 
-  const items = useMemo(() => {
+  const { navMatches, resumeMatches, orderedItems } = useMemo(() => {
     const resumeItems = (resumes || []).map((r) => ({
       id: `resume:${r._id}`,
       kind: "resume",
@@ -70,15 +70,31 @@ export function CommandPalette({ open, onClose }) {
     }));
 
     const pool = [...NAV_ITEMS, ...resumeItems];
+    const matched = !query.trim()
+      ? pool
+      : pool
+          .map((it) => ({ it, score: scoreMatch(query.trim(), `${it.label} ${it.hint || ""}`) }))
+          .filter((x) => x.score > 0)
+          .sort((a, b) => b.score - a.score)
+          .map((x) => x.it);
 
-    if (!query.trim()) return pool;
-
-    return pool
-      .map((it) => ({ it, score: scoreMatch(query.trim(), `${it.label} ${it.hint || ""}`) }))
-      .filter((x) => x.score > 0)
-      .sort((a, b) => b.score - a.score)
-      .map((x) => x.it);
+    const navList = matched.filter((i) => i.kind === "nav");
+    const resumeList = matched.filter((i) => i.kind === "resume");
+    return {
+      navMatches: navList,
+      resumeMatches: resumeList,
+      orderedItems: [...navList, ...resumeList],
+    };
   }, [resumes, query]);
+
+  useEffect(() => {
+    if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [open]);
 
   useEffect(() => {
     setActiveIdx(0);
@@ -92,13 +108,13 @@ export function CommandPalette({ open, onClose }) {
   function handleKeyDown(e) {
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      setActiveIdx((i) => Math.min(items.length - 1, i + 1));
+      setActiveIdx((i) => Math.min(Math.max(0, orderedItems.length - 1), i + 1));
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setActiveIdx((i) => Math.max(0, i - 1));
     } else if (e.key === "Enter") {
       e.preventDefault();
-      const it = items[activeIdx];
+      const it = orderedItems[activeIdx];
       if (it) {
         navigate(it.to);
         onClose();
@@ -108,10 +124,6 @@ export function CommandPalette({ open, onClose }) {
       onClose();
     }
   }
-
-  // group items for rendering
-  const navMatches = items.filter((i) => i.kind === "nav");
-  const resumeMatches = items.filter((i) => i.kind === "resume");
 
   let renderIdx = -1;
   function renderItem(it) {
@@ -176,6 +188,7 @@ export function CommandPalette({ open, onClose }) {
           />
           <motion.div
             role="dialog"
+            aria-modal="true"
             aria-label="Command palette"
             initial={{ opacity: 0, y: -8, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -190,6 +203,7 @@ export function CommandPalette({ open, onClose }) {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={handleKeyDown}
+                aria-label="Search resumes or jump to a page"
                 placeholder="Search resumes or jump to a page..."
                 className="flex-1 bg-transparent outline-none text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)]"
               />
@@ -199,7 +213,7 @@ export function CommandPalette({ open, onClose }) {
             </div>
 
             <div ref={listRef} className="max-h-[52vh] overflow-y-auto p-2">
-              {items.length === 0 && (
+              {orderedItems.length === 0 && (
                 <div className="text-center text-sm text-[var(--ink-muted)] py-10">
                   No matches for &ldquo;{query}&rdquo;
                 </div>
@@ -240,7 +254,7 @@ export function CommandPalette({ open, onClose }) {
                   to select
                 </span>
               </div>
-              <span>{items.length} result{items.length === 1 ? "" : "s"}</span>
+              <span>{orderedItems.length} result{orderedItems.length === 1 ? "" : "s"}</span>
             </div>
           </motion.div>
         </motion.div>
