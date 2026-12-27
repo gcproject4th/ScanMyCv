@@ -2,12 +2,18 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter, Routes, Route, useLocation } from "react-router-dom";
 import { CommandPalette } from "@/components/layout/CommandPalette";
+import { NotificationsPopover } from "@/components/layout/NotificationsPopover";
 import Login from "@/pages/Login";
 import * as resumeHooks from "@/hooks/useResumes";
+import * as analyticsHooks from "@/hooks/useAnalytics";
 import { apiClient } from "@/api/client";
 
 vi.mock("@/hooks/useResumes", () => ({
   useResumesList: vi.fn(),
+}));
+
+vi.mock("@/hooks/useAnalytics", () => ({
+  useHistory: vi.fn(),
 }));
 
 vi.mock("@/context/AuthContext", () => ({
@@ -76,5 +82,35 @@ describe("Audit fixes verification", () => {
   it("apiClient exports an Axios client configured with bounded timeout", () => {
     expect(apiClient.defaults.timeout).toBe(60000);
     expect(apiClient.defaults.withCredentials).toBe(true);
+  });
+
+  it("NotificationsPopover renders theme-aware rewrite icon styling instead of hardcoded light hex", () => {
+    analyticsHooks.useHistory.mockReturnValue({
+      data: {
+        events: [
+          {
+            id: "v-1",
+            type: "rewrite",
+            title: "V2 created for Alex Mercer",
+            subtitle: "Rewrites applied",
+            at: new Date().toISOString(),
+            resumeId: "r-1",
+          },
+        ],
+      },
+    });
+
+    render(
+      <MemoryRouter initialEntries={["/dashboard"]}>
+        <NotificationsPopover />
+      </MemoryRouter>
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Notifications/i }));
+    const rewriteRow = screen.getByText("V2 created for Alex Mercer").closest("button");
+    const iconBadge = rewriteRow?.firstElementChild;
+
+    expect(iconBadge?.className).toContain("bg-[var(--warning)]/15");
+    expect(iconBadge?.className).not.toContain("#FBEFD9");
   });
 });

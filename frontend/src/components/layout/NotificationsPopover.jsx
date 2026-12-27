@@ -13,9 +13,9 @@ const ICONS = {
 };
 
 const ICON_TONE = {
-  upload: "bg-[var(--surface-2)] text-[var(--ink-muted)]",
-  analyze: "bg-[var(--accent-soft)] text-[var(--accent-strong)]",
-  rewrite: "bg-[#FBEFD9] text-[var(--warning)]",
+  upload: "bg-[var(--surface-2)] text-[var(--ink-muted)] border border-[var(--border)]",
+  analyze: "bg-[var(--accent-soft)] text-[var(--accent-strong)] border border-[var(--accent)]/20",
+  rewrite: "bg-[var(--warning)]/15 text-[var(--warning)] border border-[var(--warning)]/25",
 };
 
 const LAST_SEEN_KEY = "arr-notif-last-seen";
