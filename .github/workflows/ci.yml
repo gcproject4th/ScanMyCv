@@ -40,6 +40,11 @@ jobs:
           cd frontend
           npm test
 
+      - name: Audit Frontend Production Dependencies
+        run: |
+          cd frontend
+          npm audit --omit=dev --audit-level=high
+
       - name: Build Frontend Bundle
         run: |
           cd frontend
@@ -73,6 +78,11 @@ jobs:
         run: |
           cd backend
           npm run lint
+
+      - name: Audit Backend Production Dependencies
+        run: |
+          cd backend
+          npm audit --omit=dev --audit-level=high
 
       - name: Run Backend Tests & Coverage Report
         run: |

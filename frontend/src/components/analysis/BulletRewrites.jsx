@@ -395,7 +395,7 @@ export function BulletRewrites({ rewrites, onApply, isApplying, error }) {
       </div>
 
       {error && (
-        <div className="mt-4 text-xs text-[var(--danger)] bg-[#F8E3E0] rounded-xl px-3 py-2">
+        <div className="mt-4 text-xs text-[var(--danger)] bg-[var(--danger)]/15 rounded-xl px-3 py-2">
           {error}
         </div>
       )}

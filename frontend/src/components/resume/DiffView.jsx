@@ -169,7 +169,7 @@ export function DiffView({ resumeId, versions }) {
       {isLoading && <Skeleton className="h-[300px] rounded-2xl" />}
 
       {error && (
-        <div className="text-xs text-[var(--danger)] bg-[#F8E3E0] rounded-xl px-3 py-2">
+        <div className="text-xs text-[var(--danger)] bg-[var(--danger)]/15 rounded-xl px-3 py-2">
           {error.message}
         </div>
       )}
@@ -284,7 +284,7 @@ export function DiffView({ resumeId, versions }) {
                   Added
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-sm bg-[#F8E3E0] border border-[var(--danger)]/30" />
+                  <span className="h-2.5 w-2.5 rounded-sm bg-[var(--danger)]/15 border border-[var(--danger)]/30" />
                   Removed
                 </span>
               </div>
@@ -298,7 +298,7 @@ export function DiffView({ resumeId, versions }) {
                     p.added &&
                       "bg-[var(--accent-soft)] text-[var(--accent-strong)] font-medium rounded px-0.5 py-0.5",
                     p.removed &&
-                      "bg-[#F8E3E0] text-[var(--danger)] line-through decoration-[var(--danger)]/50 rounded px-0.5 py-0.5"
+                      "bg-[var(--danger)]/15 text-[var(--danger)] line-through decoration-[var(--danger)]/50 rounded px-0.5 py-0.5"
                   )}
                 >
                   {p.value}

@@ -9,6 +9,7 @@ import User from "../src/models/user.model.js";
 import Resume from "../src/models/Resume.js";
 import ResumeVersion from "../src/models/ResumeVersion.js";
 import Analysis from "../src/models/Analysis.js";
+import { parsePagination } from "../src/services/activityService.js";
 
 const VALID_USER_ID = "507f1f77bcf86cd799439011";
 const VALID_RESUME_ID = "507f1f77bcf86cd799439012";
@@ -20,6 +21,9 @@ function mockChain(result) {
       return this;
     },
     sort() {
+      return this;
+    },
+    skip() {
       return this;
     },
     limit() {
@@ -181,7 +185,7 @@ describe("Controller Security, Analytics & Lifecycle Integration", () => {
 
       mock.method(User, "findById", async () => ({ _id: VALID_USER_ID, name: "Daksh", email: "d@test.com" }));
       mock.method(Resume, "find", () => mockChain([resumeDoc]));
-      mock.method(ResumeVersion, "countDocuments", async () => 0);
+      mock.method(ResumeVersion, "countDocuments", async () => 1);
       mock.method(Analysis, "countDocuments", async () => 1);
       mock.method(ResumeVersion, "find", () => mockChain([versionDoc]));
       mock.method(Analysis, "find", () => mockChain([analysisDoc]));
@@ -202,10 +206,13 @@ describe("Controller Security, Analytics & Lifecycle Integration", () => {
       assert.equal(versionsRes.status, 200);
       assert.equal(versionsRes.body.totals.all, 1);
       assert.equal(versionsRes.body.versions[0].score, 89);
+      assert.equal(versionsRes.body.pagination.total, 1);
+      assert.equal(versionsRes.body.pagination.hasMore, false);
 
       const historyRes = await request(app).get("/api/history").set("Authorization", `Bearer ${token}`);
       assert.equal(historyRes.status, 200);
       assert.equal(historyRes.body.totals.all, 2);
+      assert.equal(historyRes.body.pagination.total, 2);
     });
 
     it("POST /api/resumes/:id/rewrite reserves versionNumber atomically via findOneAndUpdate", async () => {
@@ -263,6 +270,163 @@ describe("Controller Security, Analytics & Lifecycle Integration", () => {
       assert.equal(incCalled, true);
       assert.equal(res.body.version.versionNumber, 2);
       assert.equal(res.body.appliedCount, 1);
+    });
+  });
+
+  describe("Auth Lifecycle, Profile Validation & Resume CRUD/Pagination", () => {
+    it("registers new user (201), rejects duplicate email (409), and enforces password length", async () => {
+      mock.method(User, "findOne", async () => null);
+      mock.method(User, "hashPassword", async () => "hashed");
+      mock.method(User.prototype, "save", async function () {
+        this._id = VALID_USER_ID;
+      });
+
+      const okRes = await request(app)
+        .post("/api/auth/register")
+        .send({ name: "Ada Lovelace", email: "ada@test.com", password: "Password123!" });
+      assert.equal(okRes.status, 201);
+      assert.ok(okRes.body.token);
+      assert.equal(okRes.body.user.hasPassword, true);
+
+      const shortRes = await request(app)
+        .post("/api/auth/register")
+        .send({ name: "Ada", email: "ada2@test.com", password: "short" });
+      assert.equal(shortRes.status, 400);
+
+      mock.method(User, "findOne", async () => ({ _id: VALID_USER_ID }));
+      const dupRes = await request(app)
+        .post("/api/auth/register")
+        .send({ name: "Ada", email: "ada@test.com", password: "Password123!" });
+      assert.equal(dupRes.status, 409);
+    });
+
+    it("handles local login success, wrong password (401), OAuth guidance, and logout", async () => {
+      mock.method(User, "findOne", () => ({
+        select: async () => ({
+          _id: VALID_USER_ID,
+          email: "oauth@test.com",
+          authProvider: "github",
+          password: null,
+        }),
+      }));
+
+      const oauthRes = await request(app)
+        .post("/api/auth/login")
+        .send({ email: "oauth@test.com", password: "any" });
+      assert.equal(oauthRes.status, 401);
+      assert.match(oauthRes.body.message, /GitHub sign-in/i);
+
+      mock.method(User, "findOne", () => ({
+        select: async () => ({
+          _id: VALID_USER_ID,
+          email: "ada@test.com",
+          password: "hash",
+          comparePassword: async (pw) => pw === "correct-pass",
+          toJSON() {
+            return { _id: this._id, email: this.email };
+          },
+        }),
+      }));
+
+      const badRes = await request(app)
+        .post("/api/auth/login")
+        .send({ email: "ada@test.com", password: "wrong" });
+      assert.equal(badRes.status, 401);
+      assert.equal(badRes.body.message, "Invalid email or password");
+
+      const goodRes = await request(app)
+        .post("/api/auth/login")
+        .send({ email: "ada@test.com", password: "correct-pass" });
+      assert.equal(goodRes.status, 200);
+      assert.ok(goodRes.body.token);
+
+      const logoutRes = await request(app).post("/api/auth/logout");
+      assert.equal(logoutRes.status, 200);
+    });
+
+    it("rejects unsafe javascript: avatar URLs in PATCH /api/auth/profile and accepts https URLs", async () => {
+      const userDoc = {
+        _id: VALID_USER_ID,
+        name: "Ada",
+        avatar: "",
+        save: async () => {},
+      };
+      mock.method(User, "findById", async () => userDoc);
+      const token = signToken(VALID_USER_ID);
+
+      const xssRes = await request(app)
+        .patch("/api/auth/profile")
+        .set("Authorization", `Bearer ${token}`)
+        .send({ avatar: "javascript:alert(1)" });
+      assert.equal(xssRes.status, 400);
+
+      const okRes = await request(app)
+        .patch("/api/auth/profile")
+        .set("Authorization", `Bearer ${token}`)
+        .send({ name: "Ada L.", avatar: "https://example.com/avatar.png" });
+      assert.equal(okRes.status, 200);
+      assert.equal(okRes.body.user.name, "Ada L.");
+    });
+
+    it("returns paginated /api/resumes, diffs two versions, deletes resume, and rolls back failed sample create", async () => {
+      mock.method(User, "findById", async () => ({ _id: VALID_USER_ID, email: "ada@test.com" }));
+      mock.method(Resume, "find", () => mockChain([{ _id: VALID_RESUME_ID, title: "CV" }]));
+      mock.method(Resume, "countDocuments", async () => 3);
+
+      const token = signToken(VALID_USER_ID);
+      const listRes = await request(app)
+        .get("/api/resumes?page=2&limit=1")
+        .set("Authorization", `Bearer ${token}`);
+      assert.equal(listRes.status, 200);
+      assert.deepEqual(listRes.body.pagination, {
+        page: 2,
+        limit: 1,
+        total: 3,
+        hasMore: true,
+      });
+
+      const v1 = { _id: VALID_VERSION_ID, label: "V1", versionNumber: 1, rawText: "Built web apps" };
+      const v2 = { _id: "507f1f77bcf86cd799439014", label: "V2", versionNumber: 2, rawText: "Built scalable web apps" };
+      mock.method(Resume, "findOne", async () => ({
+        _id: VALID_RESUME_ID,
+        userId: VALID_USER_ID,
+        deleteOne: async () => {},
+      }));
+      mock.method(ResumeVersion, "findOne", async ({ _id }) => (_id === v1._id ? v1 : v2));
+
+      const diffRes = await request(app)
+        .get(`/api/resumes/${VALID_RESUME_ID}/diff?from=${v1._id}&to=${v2._id}&mode=words`)
+        .set("Authorization", `Bearer ${token}`);
+      assert.equal(diffRes.status, 200);
+      assert.ok(diffRes.body.stats.added > 0);
+
+      mock.method(ResumeVersion, "deleteMany", async () => ({ deletedCount: 2 }));
+      mock.method(Analysis, "deleteMany", async () => ({ deletedCount: 1 }));
+      const delRes = await request(app)
+        .delete(`/api/resumes/${VALID_RESUME_ID}`)
+        .set("Authorization", `Bearer ${token}`);
+      assert.equal(delRes.status, 200);
+      assert.equal(delRes.body.ok, true);
+
+      let rolledBack = false;
+      mock.method(Resume, "create", async () => ({ _id: VALID_RESUME_ID }));
+      mock.method(ResumeVersion, "create", async () => {
+        throw new Error("Simulated write failure");
+      });
+      mock.method(Resume, "deleteOne", async () => {
+        rolledBack = true;
+      });
+      const sampleErrRes = await request(app)
+        .post("/api/resumes/sample")
+        .set("Authorization", `Bearer ${token}`);
+      assert.equal(sampleErrRes.status, 500);
+      assert.equal(rolledBack, true);
+
+      assert.deepEqual(parsePagination({ page: "-5", limit: "9999" }, { maxLimit: 50 }), {
+        page: 1,
+        limit: 50,
+        skip: 0,
+      });
     });
   });
 });

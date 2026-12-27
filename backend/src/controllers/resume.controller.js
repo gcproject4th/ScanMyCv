@@ -14,6 +14,7 @@ import { parseResume } from "../services/structuredParser.js";
 import { parseResumeLocally } from "../services/fastLocalParser.js";
 import { analyzeResume } from "../services/geminiService.js";
 import { diffText, summarize } from "../services/diffService.js";
+import { parsePagination } from "../services/activityService.js";
 
 
 export const objectIdSchema = z
@@ -167,12 +168,24 @@ export const createResume = asyncHandler(async (req, res) => {
  * @route   GET /api/resumes
  */
 export const getAllResumes = asyncHandler(async (req, res) => {
-  const limit = Math.min(Math.max(Number(req.query.limit) || 100, 1), 200);
-  const resumes = await Resume.find({ userId: req.user._id })
-    .sort({ updatedAt: -1 })
-    .limit(limit)
-    .lean();
-  res.json({ resumes });
+  const { page, limit, skip } = parsePagination(req.query, { defaultLimit: 100, maxLimit: 200 });
+  const [resumes, total] = await Promise.all([
+    Resume.find({ userId: req.user._id })
+      .sort({ updatedAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean(),
+    Resume.countDocuments({ userId: req.user._id }),
+  ]);
+  res.json({
+    resumes,
+    pagination: {
+      page,
+      limit,
+      total,
+      hasMore: skip + resumes.length < total,
+    },
+  });
 });
 
 /**

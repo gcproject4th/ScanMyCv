@@ -2,6 +2,7 @@ import asyncHandler from "../utils/asyncHandler.js";
 import Resume from "../models/Resume.js";
 import ResumeVersion from "../models/ResumeVersion.js";
 import Analysis from "../models/Analysis.js";
+import { buildActivityEvents, buildScoreByVersionMap } from "../services/activityService.js";
 
 export const getDashboardData = asyncHandler(async (req, res) => {
   const userId = req.user._id;
@@ -32,19 +33,7 @@ export const getDashboardData = asyncHandler(async (req, res) => {
       .sort({ versionNumber: 1 })
       .lean();
 
-    const analysisIds = versions
-      .map((v) => v.latestAnalysisId)
-      .filter(Boolean);
-
-    const analyses = analysisIds.length
-      ? await Analysis.find({ _id: { $in: analysisIds } })
-          .select("_id versionId atsScore createdAt")
-          .lean()
-      : [];
-
-    const scoreByVersion = new Map(
-      analyses.map((a) => [a.versionId.toString(), a.atsScore])
-    );
+    const scoreByVersion = await buildScoreByVersionMap(versions);
 
     const versionsWithScores = versions.map((v) => ({
       id: v._id,
@@ -170,50 +159,14 @@ export const getDashboardData = asyncHandler(async (req, res) => {
       .lean(),
   ]);
 
-  const events = [];
+  const events = buildActivityEvents({
+    resumes: resumes.slice(0, 10),
+    versions: recentVersions,
+    analyses: recentAnalysis,
+    resumeMap,
+  });
 
-  for (let r of resumes.slice(0, 10)) {
-    events.push({
-      id: `r-${r._id}`,
-      type: "upload",
-      title: `${r.title} uploaded`,
-      subtitle: `Parsed and version v1 created`,
-      label: `V1`,
-      at: r.createdAt,
-      resumeId: r._id,
-    });
-  }
-
-  for (let v of recentVersions) {
-    if (v.sourceType !== "rewrite") continue;
-    const resume = resumeMap.get(v.resumeId.toString());
-    events.push({
-      id: `v-${v._id}`,
-      type: "rewrite",
-      title: `${v.label} created for ${resume?.title || "resume"}`,
-      subtitle: `Rewrites applied`,
-      label: `${v.label} created`,
-      at: v.createdAt,
-      resumeId: v.resumeId,
-    });
-  }
-
-  for (let a of recentAnalysis) {
-    const resume = resumeMap.get(a.resumeId?.toString());
-    events.push({
-      id: `a-${a._id}`,
-      type: "analyze",
-      title: `Analysis complete on ${resume?.title || "resume"}`,
-      subtitle: `ATS score is ${a.atsScore} / 100`,
-      label: `${a.atsScore}`,
-      at: a.createdAt,
-      resumeId: a.resumeId,
-    });
-  }
-
-  const activity = events
-    .sort((a, b) => new Date(b.at) - new Date(a.at))
-    .slice(0, 8);
+  const activity = events.slice(0, 8);
 
   // 6. Return Response
   res.status(200).json({

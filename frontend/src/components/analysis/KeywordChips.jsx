@@ -37,7 +37,7 @@ function Chip({ children, tone }) {
       type="button"
       onClick={handleClick}
       title={copied ? "Copied to clipboard!" : `Click to copy "${text}"`}
-      className="inline-flex items-center gap-1.5 h-7 pl-1.5 pr-3 rounded-full bg-[#F8E3E0]/70 text-[var(--danger)] text-[12px] font-semibold transition-all hover:-translate-y-px cursor-pointer select-none outline-none focus-visible:ring-1 focus-visible:ring-[var(--danger)]"
+      className="inline-flex items-center gap-1.5 h-7 pl-1.5 pr-3 rounded-full bg-[var(--danger)]/15 text-[var(--danger)] text-[12px] font-semibold transition-all hover:-translate-y-px cursor-pointer select-none outline-none focus-visible:ring-1 focus-visible:ring-[var(--danger)]"
     >
       <span className="h-4 w-4 rounded-full bg-[var(--danger)] text-white flex items-center justify-center shrink-0">
         <X size={9} strokeWidth={3.5} />
@@ -55,7 +55,7 @@ function SectionHeader({ tone, label, count, copyText, copyLabel }) {
         className={
           isPresent
             ? "h-6 w-6 rounded-lg bg-[var(--accent-soft)] text-[var(--accent-strong)] flex items-center justify-center"
-            : "h-6 w-6 rounded-lg bg-[#F8E3E0] text-[var(--danger)] flex items-center justify-center"
+            : "h-6 w-6 rounded-lg bg-[var(--danger)]/15 text-[var(--danger)] flex items-center justify-center"
         }
       >
         {isPresent ? <Check size={12} strokeWidth={3} /> : <X size={12} strokeWidth={3} />}
