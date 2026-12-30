@@ -143,9 +143,12 @@ export function Navbar() {
             : "bg-black/20 border-white/10 backdrop-blur-md"
         )}
       >
-        <div ref={barRef} className="flex items-center justify-between gap-3 px-3.5 sm:px-5 py-2.5">
+        <div
+          ref={barRef}
+          className="flex [@media(min-width:1100px)]:grid [@media(min-width:1100px)]:grid-cols-[1fr_auto_1fr] items-center justify-between gap-3 px-3.5 sm:px-5 py-2.5"
+        >
           {/* Left: Brand Logo */}
-          <Link to="/" title="ScanMyCV Home" className="flex items-center gap-2.5 shrink-0 cursor-pointer">
+          <Link to="/" title="ScanMyCV Home" className="flex items-center gap-2.5 shrink-0 cursor-pointer [@media(min-width:1100px)]:justify-self-start">
             <div className="flex items-center justify-center shrink-0">
               <AILogo />
             </div>
@@ -160,7 +163,10 @@ export function Navbar() {
           </Link>
 
           {/* Center: Navigation Links (Visible > 925px) */}
-          <nav aria-label="Primary navigation" className="hidden [@media(min-width:926px)]:flex items-center gap-1">
+          <nav
+            aria-label="Primary navigation"
+            className="hidden [@media(min-width:926px)]:flex items-center gap-2 lg:gap-4 xl:gap-6"
+          >
             {NAV_LINKS.map((l) => {
               const isActive = activeHref === l.href;
               return (
@@ -170,7 +176,7 @@ export function Navbar() {
                   onClick={(e) => handleAnchorClick(e, l.href)}
                   aria-current={isActive ? "location" : undefined}
                   className={cn(
-                    "px-3.5 py-1.5 rounded-full text-[13px] font-medium transition-colors",
+                    "px-3.5 xl:px-4 py-1.5 rounded-full text-[13px] font-medium whitespace-nowrap transition-colors",
                     isOverHero
                       ? isActive
                         ? "text-white bg-white/15"
@@ -187,7 +193,7 @@ export function Navbar() {
           </nav>
 
           {/* Right: Actions */}
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 [@media(min-width:1100px)]:justify-self-end">
             {/* Theme Toggle Button */}
             <motion.button
               whileTap={{ scale: 0.92 }}

@@ -41,6 +41,10 @@ describe("Landing Navbar anchor clearance & active scrollspy", () => {
       </MemoryRouter>
     );
 
+    const nav = screen.getByRole("navigation", { name: "Primary navigation" });
+    expect(nav.className).toContain("gap-2");
+    expect(nav.className).toContain("xl:gap-6");
+
     const pricingLinks = screen.getAllByRole("link", { name: "Pricing" });
     fireEvent.click(pricingLinks[0]);
 
