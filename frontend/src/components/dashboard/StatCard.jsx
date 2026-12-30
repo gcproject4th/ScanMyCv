@@ -54,7 +54,7 @@ export function StatCard({
         accent && "text-white"
       )}
     >
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex items-start justify-between gap-3 sm:gap-4">
         <div className="space-y-2 min-w-0 flex-1">
           <div className="flex items-center gap-2">
             {Icon && (
@@ -105,7 +105,7 @@ export function StatCard({
         </div>
 
         {hasData && (
-          <div className="w-[110px] shrink-0 self-end opacity-90">
+          <div className="w-[84px] sm:w-[110px] shrink-0 self-end opacity-90">
             <ChartCmp data={data} color={color} />
           </div>
         )}

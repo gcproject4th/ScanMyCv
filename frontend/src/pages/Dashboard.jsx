@@ -154,7 +154,7 @@ export default function Dashboard() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-6">
+        <div className="lg:col-span-6 min-w-0">
           {scoreSeries?.length ? (
             <ScoreEvolutionChart
               data={scoreSeries}
@@ -169,7 +169,7 @@ export default function Dashboard() {
             />
           )}
         </div>
-        <div className="lg:col-span-3">
+        <div className="lg:col-span-3 min-w-0">
           {current != null ? (
             <AtsGauge score={current} delta={kpi?.atsScore?.delta ?? 0} />
           ) : (
@@ -183,13 +183,13 @@ export default function Dashboard() {
             </Card>
           )}
         </div>
-        <div className="lg:col-span-3">
+        <div className="lg:col-span-3 min-w-0">
           <ProfileCard user={user} stats={profileStats} />
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-7">
+        <div className="lg:col-span-7 min-w-0">
           {versionStack?.length ? (
             <VersionStack
               versions={versionStack}
@@ -207,7 +207,7 @@ export default function Dashboard() {
             </Card>
           )}
         </div>
-        <div className="lg:col-span-5">
+        <div className="lg:col-span-5 min-w-0">
           {activity?.length ? (
             <ActivityFeed items={activity} />
           ) : (

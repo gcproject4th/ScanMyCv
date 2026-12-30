@@ -95,7 +95,7 @@ export default function History() {
       />
 
       {/* Responsive Filter Container */}
-      <div className="w-full sm:w-auto inline-grid grid-cols-2 xs:grid-cols-4 sm:flex items-center gap-1.5 sm:gap-1 bg-[var(--surface)] border border-[var(--border)] p-1.5 sm:p-1 rounded-2xl sm:rounded-full shadow-card overflow-x-auto">
+      <div className="w-full sm:w-auto inline-grid grid-cols-2 min-[460px]:grid-cols-4 sm:flex items-center gap-1.5 sm:gap-1 bg-[var(--surface)] border border-[var(--border)] p-1.5 sm:p-1 rounded-2xl sm:rounded-full shadow-card overflow-x-auto">
         {FILTERS.map((f) => {
           const Icon = f.icon;
           const count = totals[f.key] ?? events.length;
@@ -161,7 +161,7 @@ export default function History() {
                         e.resumeId && nav(`/resumes/${e.resumeId}`)
                       }
                       className={cn(
-                        "w-full text-left flex items-start gap-3 px-5 py-3.5 hover:bg-[var(--surface-2)] transition-colors cursor-pointer",
+                        "w-full text-left flex items-start gap-2.5 sm:gap-3 px-3.5 sm:px-5 py-3.5 hover:bg-[var(--surface-2)] transition-colors cursor-pointer",
                         idx > 0 && "border-t border-[var(--border)]"
                       )}
                     >

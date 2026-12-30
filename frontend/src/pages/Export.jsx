@@ -294,15 +294,15 @@ function PaperPreview({ version, user }) {
   const displayEmail = b.email?.trim() || user?.email || "";
 
   return (
-    <div className="bg-white text-[#111418] max-w-[800px] mx-auto p-8 sm:p-14 rounded-2xl shadow-xl border border-[var(--border)] font-sans leading-relaxed text-sm">
+    <div className="bg-white text-[#111418] max-w-[800px] mx-auto p-5 sm:p-10 md:p-14 rounded-2xl shadow-xl border border-[var(--border)] font-sans leading-relaxed text-sm min-w-0">
       {/* Header */}
-      <div className="border-b border-[#E5E5DF] pb-5 mb-6">
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#111418]">{displayName}</h1>
+      <div className="border-b border-[#E5E5DF] pb-5 mb-6 min-w-0">
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#111418] break-words">{displayName}</h1>
         {b.title && <div className="text-sm sm:text-base text-[#2F4A3A] font-medium mt-1">{b.title}</div>}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#5C6470] mt-2.5">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#5C6470] mt-2.5 min-w-0">
           {b.location && <span>{b.location}</span>}
           {displayEmail && (
-            <a href={`mailto:${displayEmail}`} className="text-[#2F4A3A] hover:underline">
+            <a href={`mailto:${displayEmail}`} className="text-[#2F4A3A] hover:underline break-all">
               {displayEmail}
             </a>
           )}
@@ -316,7 +316,7 @@ function PaperPreview({ version, user }) {
                 href={url}
                 target="_blank"
                 rel="noreferrer"
-                className="text-[#2F4A3A] hover:underline"
+                className="text-[#2F4A3A] hover:underline break-all"
               >
                 {label}
               </a>

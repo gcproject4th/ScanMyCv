@@ -15,13 +15,13 @@ const PCT = SCORE / 100;
 // Floating, layered mockups that compose a "live" product preview inside the dark hero card.
 export function HeroDashboardPreview() {
   return (
-    <div className="relative w-full h-[460px] sm:h-[520px]">
+    <div className="relative w-full flex flex-col items-center gap-3.5 sm:block sm:h-[520px]">
       {/* Main gauge card */}
       <motion.div
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
-        className="absolute top-11 sm:top-6 left-1/2 -translate-x-1/2 w-[280px] sm:w-[300px] rounded-[22px] border border-white/[0.08] shadow-[0_24px_60px_-12px_rgba(0,0,0,0.6)] p-5 overflow-hidden"
+        className="relative w-full max-w-[300px] sm:max-w-none sm:w-[300px] sm:absolute sm:top-6 sm:left-1/2 sm:-translate-x-1/2 rounded-[22px] border border-white/[0.08] shadow-[0_24px_60px_-12px_rgba(0,0,0,0.6)] p-5 overflow-hidden"
         style={{
           background:
             "linear-gradient(160deg, #1F2A24 0%, #16181D 45%, #0F1115 100%)",
@@ -90,7 +90,7 @@ export function HeroDashboardPreview() {
         initial={{ opacity: 0, x: -30, y: 10 }}
         animate={{ opacity: 1, x: 0, y: 0 }}
         transition={{ duration: 0.7, delay: 0.45, ease: [0.16, 1, 0.3, 1] }}
-        className="absolute bottom-10 left-0 sm:-left-4 w-[230px] rounded-[18px] backdrop-blur border border-white/[0.08] p-4 overflow-hidden"
+        className="relative w-full max-w-[300px] sm:max-w-none sm:w-[230px] sm:absolute sm:bottom-10 sm:-left-4 rounded-[18px] backdrop-blur border border-white/[0.08] p-4 overflow-hidden"
         style={{
           background:
             "linear-gradient(155deg, rgba(31,42,36,0.95) 0%, rgba(22,24,29,0.95) 50%, rgba(15,17,21,0.95) 100%)",
@@ -139,7 +139,7 @@ export function HeroDashboardPreview() {
         initial={{ opacity: 0, x: 30, y: 10 }}
         animate={{ opacity: 1, x: 0, y: 0 }}
         transition={{ duration: 0.7, delay: 0.55, ease: [0.16, 1, 0.3, 1] }}
-        className="absolute bottom-4 right-0 sm:-right-4 w-[260px] rounded-[18px] backdrop-blur border border-white/[0.08] p-4 overflow-hidden"
+        className="relative w-full max-w-[300px] sm:max-w-none sm:w-[260px] sm:absolute sm:bottom-4 sm:-right-4 rounded-[18px] backdrop-blur border border-white/[0.08] p-4 overflow-hidden"
         style={{
           background:
             "linear-gradient(155deg, rgba(31,42,36,0.95) 0%, rgba(22,24,29,0.95) 50%, rgba(15,17,21,0.95) 100%)",
@@ -179,7 +179,7 @@ export function HeroDashboardPreview() {
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.7, ease: [0.16, 1, 0.3, 1] }}
-        className="absolute top-0 inset-x-0 sm:inset-x-auto sm:top-2 sm:right-6 flex flex-row sm:flex-col justify-center sm:justify-start gap-1.5 sm:items-end"
+        className="relative flex flex-row justify-center gap-1.5 sm:absolute sm:top-2 sm:right-6 sm:flex-col sm:justify-start sm:items-end"
       >
         {["React", "TypeScript", "AWS"].map((k, i) => (
           <motion.div

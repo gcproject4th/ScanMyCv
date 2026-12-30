@@ -46,7 +46,7 @@ function VersionPill({ version, delta, isLatest }) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
       className={cn(
-        "flex-1 min-w-[120px] rounded-2xl p-4 border transition-shadow",
+        "w-full sm:flex-1 sm:min-w-[120px] min-w-0 rounded-2xl p-3.5 sm:p-4 border transition-shadow",
         isLatest
           ? "bg-[var(--accent-soft)] border-[var(--accent)]/30 shadow-card"
           : "bg-[var(--surface-2)] border-[var(--border)]"
@@ -222,7 +222,7 @@ export function VersionStack({ versions, resumeId, resumeTitle }) {
 
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_220px] gap-5 items-stretch">
         {/* Version progression */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-stretch gap-2.5 sm:gap-3 min-w-0">
           {visible.map((v, i) => {
             const prev = visible[i - 1];
             const delta = prev ? v.score - prev.score : null;
@@ -232,7 +232,7 @@ export function VersionStack({ versions, resumeId, resumeTitle }) {
                 {i > 0 && (
                   <ArrowRight
                     size={14}
-                    className="text-[var(--ink-muted)] shrink-0"
+                    className="text-[var(--ink-muted)] shrink-0 self-center rotate-90 sm:rotate-0"
                   />
                 )}
                 <VersionPill version={v} delta={delta} isLatest={isLatest} />
@@ -242,7 +242,7 @@ export function VersionStack({ versions, resumeId, resumeTitle }) {
         </div>
 
         {/* Latest summary */}
-        <div className="flex flex-col justify-between gap-4 lg:border-l lg:border-[var(--border)] lg:pl-5">
+        <div className="flex flex-col justify-between gap-4 pt-4 border-t border-[var(--border)] lg:border-t-0 lg:pt-0 lg:border-l lg:border-[var(--border)] lg:pl-5 min-w-0">
           <div>
             <div className="text-[10px] uppercase tracking-wide text-[var(--ink-muted)] font-semibold">
               Latest

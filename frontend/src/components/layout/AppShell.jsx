@@ -33,9 +33,9 @@ export function AppShell() {
   }, [location.pathname]);
 
   return (
-    <div className="min-h-screen flex bg-[var(--bg)]">
+    <div className="min-h-screen flex bg-[var(--bg)] overflow-x-clip">
       <Sidebar />
-      <main className="flex-1 px-6 md:px-8 py-6 max-w-[1600px] mx-auto w-full min-w-0">
+      <main className="flex-1 px-4 sm:px-6 md:px-8 pt-5 pb-[calc(5.5rem+env(safe-area-inset-bottom))] [@media(min-width:851px)]:py-6 max-w-[1600px] mx-auto w-full min-w-0">
         <Topbar onOpenPalette={openPalette} />
         <div key={location.pathname} className="min-w-0">
           <Outlet />

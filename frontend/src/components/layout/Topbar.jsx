@@ -15,26 +15,25 @@ export function Topbar({ onOpenPalette }) {
     typeof navigator !== "undefined" && /Mac|iPhone|iPad/i.test(navigator.platform);
 
   return (
-    <header className="flex items-start justify-between gap-6 mb-8">
-      <div className="flex items-center gap-3">
-        <Link
-          to="/"
-          title="ScanMyCV Home"
-          className="[@media(min-width:851px)]:hidden flex items-center justify-center shrink-0 cursor-pointer"
-        >
-          <AILogo />
-        </Link>
-        <div>
-          <h1 className="font-display text-[clamp(24px,3vw,38px)] font-semibold leading-tight text-[var(--ink)]">
-            Hello, {firstName}.
-          </h1>
-          <p className="text-sm text-[var(--ink-muted)] mt-1">
-            Sharpen your resume with calm, focused AI insights.
-          </p>
-        </div>
+    <header className="flex flex-wrap sm:flex-nowrap items-center sm:items-start justify-between gap-x-3 gap-y-3 sm:gap-6 mb-6 sm:mb-8">
+      <Link
+        to="/"
+        title="ScanMyCV Home"
+        className="order-1 [@media(min-width:851px)]:hidden flex items-center justify-center shrink-0 cursor-pointer"
+      >
+        <AILogo />
+      </Link>
+
+      <div className="order-3 sm:order-2 basis-full sm:basis-auto sm:flex-1 min-w-0">
+        <h1 className="font-display text-[clamp(22px,3vw,38px)] font-semibold leading-tight text-[var(--ink)]">
+          Hello, {firstName}.
+        </h1>
+        <p className="text-sm text-[var(--ink-muted)] mt-1">
+          Sharpen your resume with calm, focused AI insights.
+        </p>
       </div>
 
-      <div className="flex items-center gap-3 shrink-0">
+      <div className="order-2 sm:order-3 ml-auto flex items-center gap-2 sm:gap-3 shrink-0">
         <button
           type="button"
           onClick={onOpenPalette}

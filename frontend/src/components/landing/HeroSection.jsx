@@ -14,7 +14,7 @@ export function HeroSection() {
         radius="rounded-b-[40px] sm:rounded-b-[56px]"
       >
         <div
-          className="grid grid-cols-1 lg:grid-cols-[1.05fr_1fr] gap-12 lg:gap-10 items-center px-6 sm:px-10 lg:px-16 pt-32 sm:pt-36 lg:pt-40 pb-16 lg:pb-24"
+          className="grid grid-cols-1 lg:grid-cols-[1.05fr_1fr] gap-12 lg:gap-10 items-center px-5 sm:px-10 lg:px-16 pt-28 sm:pt-36 lg:pt-40 pb-16 lg:pb-24"
           style={{ maxWidth: 1280, marginLeft: "auto", marginRight: "auto" }}
         >
           {/* Copy */}
@@ -35,7 +35,7 @@ export function HeroSection() {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.05 }}
-              className="font-display text-[48px] sm:text-[64px] lg:text-[80px] leading-[0.98] tracking-tight mt-7"
+              className="font-display text-[40px] min-[375px]:text-[48px] sm:text-[64px] lg:text-[80px] leading-[0.98] tracking-tight mt-7"
             >
               Beat the ATS.
               <br />

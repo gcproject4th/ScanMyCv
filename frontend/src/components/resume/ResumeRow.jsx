@@ -17,12 +17,12 @@ export function ResumeRow({ resume }) {
   }
 
   return (
-    <Card className="flex items-center gap-4">
+    <Card className="flex items-center gap-2.5 sm:gap-4">
       <Link
         to={`/resumes/${resume._id}`}
-        className="flex items-center gap-4 flex-1 min-w-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/40"
+        className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/40"
       >
-        <div className="h-12 w-12 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent-strong)] flex items-center justify-center shrink-0">
+        <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent-strong)] flex items-center justify-center shrink-0">
           <FileText size={18} />
         </div>
 
@@ -30,12 +30,18 @@ export function ResumeRow({ resume }) {
           <div className="font-display text-base font-semibold truncate">
             {resume.title}
           </div>
-          <div className="text-xs text-[var(--ink-muted)] mt-0.5">
-            Updated {relativeTime(resume.updatedAt)}
+          <div className="flex items-center gap-2 flex-wrap mt-0.5">
+            <span className="text-xs text-[var(--ink-muted)]">
+              Updated {relativeTime(resume.updatedAt)}
+            </span>
+            <Badge tone="neutral" className="gap-1 sm:hidden">
+              <Layers size={10} />
+              {resume.latestVersionNumber || 1}v
+            </Badge>
           </div>
         </div>
 
-        <Badge tone="neutral" className="gap-1 shrink-0">
+        <Badge tone="neutral" className="gap-1 shrink-0 hidden sm:inline-flex">
           <Layers size={11} />
           {resume.latestVersionNumber || 1} version{(resume.latestVersionNumber || 1) > 1 ? "s" : ""}
         </Badge>
@@ -78,7 +84,7 @@ export function ResumeRow({ resume }) {
       <Link
         to={`/resumes/${resume._id}`}
         aria-label={`Open ${resume.title}`}
-        className="text-[var(--ink-muted)] hover:text-[var(--ink)] shrink-0"
+        className="hidden sm:inline-flex text-[var(--ink-muted)] hover:text-[var(--ink)] shrink-0"
       >
         <ChevronRight size={16} />
       </Link>

@@ -65,13 +65,13 @@ export default function Versions() {
       </div>
 
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div className="inline-flex items-center gap-1 bg-[var(--surface)] border border-[var(--border)] p-1 rounded-full shadow-card">
+        <div className="inline-flex max-w-full overflow-x-auto items-center gap-1 bg-[var(--surface)] border border-[var(--border)] p-1 rounded-full shadow-card">
           {FILTERS.map((f) => (
             <button
               key={f.key}
               onClick={() => setFilter(f.key)}
               className={cn(
-                "h-8 px-3.5 text-xs font-medium rounded-full transition-colors cursor-pointer",
+                "h-8 px-3.5 text-xs font-medium rounded-full transition-colors cursor-pointer shrink-0 whitespace-nowrap",
                 filter === f.key
                   ? "bg-[var(--ink)] text-[var(--bg)]"
                   : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
@@ -119,10 +119,10 @@ function VersionRow({ version }) {
       to={`/resumes/${version.resumeId}`}
       className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/40"
     >
-      <Card className="cursor-pointer flex items-center gap-4">
+      <Card className="cursor-pointer flex items-center gap-3 sm:gap-4">
         <div
           className={cn(
-            "h-12 w-12 rounded-2xl flex items-center justify-center shrink-0",
+            "h-10 w-10 sm:h-12 sm:w-12 rounded-2xl flex items-center justify-center shrink-0",
             isUpload
               ? "bg-[var(--surface-2)] text-[var(--ink-muted)]"
               : "bg-[var(--accent-soft)] text-[var(--accent-strong)]"
@@ -132,8 +132,8 @@ function VersionRow({ version }) {
         </div>
 
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-display text-base font-semibold tabular">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="font-display text-base font-semibold tabular shrink-0">
               {version.label}
             </span>
             <span className="text-[var(--ink-muted)] text-sm truncate">
@@ -145,24 +145,26 @@ function VersionRow({ version }) {
           </div>
         </div>
 
-        {version.score != null ? (
-          <div className="text-right shrink-0">
-            <div className="font-display tabular text-xl font-semibold">
-              {version.score}
+        <div className="flex flex-col sm:flex-row items-end sm:items-center gap-1.5 sm:gap-3 shrink-0">
+          {version.score != null ? (
+            <div className="text-right shrink-0">
+              <div className="font-display tabular text-lg sm:text-xl font-semibold leading-none sm:leading-normal">
+                {version.score}
+              </div>
+              <div className="text-[10px] uppercase tracking-wide text-[var(--ink-muted)]">
+                ATS
+              </div>
             </div>
-            <div className="text-[10px] uppercase tracking-wide text-[var(--ink-muted)]">
-              ATS
-            </div>
-          </div>
-        ) : (
-          <Badge tone="neutral">No score</Badge>
-        )}
+          ) : (
+            <Badge tone="neutral">No score</Badge>
+          )}
 
-        <Badge tone={isUpload ? "neutral" : "accent"} className="capitalize">
-          {version.sourceType}
-        </Badge>
+          <Badge tone={isUpload ? "neutral" : "accent"} className="capitalize">
+            {version.sourceType}
+          </Badge>
+        </div>
 
-        <ChevronRight size={16} className="text-[var(--ink-muted)]" />
+        <ChevronRight size={16} className="hidden sm:block text-[var(--ink-muted)] shrink-0" />
       </Card>
     </Link>
   );

@@ -293,7 +293,7 @@ export default function Insights() {
                   onClick={() => nav(`/resumes/${r.resumeId}`)}
                   className="border-b border-[var(--border)] hover:bg-[var(--surface-2)] cursor-pointer transition-colors"
                 >
-                  <td className="px-2 py-3 font-medium truncate max-w-[260px]">
+                  <td className="px-2 py-3 font-medium truncate max-w-[160px] sm:max-w-[260px]">
                     {r.title}
                   </td>
                   <td className="px-2 py-3 text-right tabular font-display font-semibold">

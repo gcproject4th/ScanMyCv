@@ -12,7 +12,7 @@ import { ScrollNavButton } from "@/components/landing/ScrollNavButton";
 
 export default function Landing() {
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)] overflow-x-hidden">
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)] overflow-x-clip">
       <Navbar />
       <main>
         <HeroSection />

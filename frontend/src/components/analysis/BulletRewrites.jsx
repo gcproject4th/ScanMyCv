@@ -311,7 +311,7 @@ export function BulletRewrites({ rewrites, onApply, isApplying, error }) {
 
               {/* Before / arrow / After */}
               <div className="grid grid-cols-1 md:grid-cols-[1fr_36px_1fr] gap-3 items-stretch">
-                <div className="relative rounded-xl bg-[var(--surface-2)]/70 p-4 border border-[var(--border)] flex flex-col justify-between">
+                <div className="relative rounded-xl bg-[var(--surface-2)]/70 p-4 border border-[var(--border)] flex flex-col justify-between min-w-0">
                   <div>
                     <div className="flex items-center gap-1.5 mb-2">
                       <span className="h-1.5 w-1.5 rounded-full bg-[var(--danger)]" />
@@ -335,12 +335,12 @@ export function BulletRewrites({ rewrites, onApply, isApplying, error }) {
                         "linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 100%)",
                     }}
                   >
-                    <ArrowRight size={14} strokeWidth={2.5} />
+                    <ArrowRight size={14} strokeWidth={2.5} className="rotate-90 md:rotate-0" />
                   </div>
                 </div>
 
                 <div
-                  className="relative rounded-xl p-4 border flex flex-col justify-between"
+                  className="relative rounded-xl p-4 border flex flex-col justify-between min-w-0"
                   style={{
                     background:
                       "linear-gradient(135deg, var(--accent-soft) 0%, var(--surface) 100%)",

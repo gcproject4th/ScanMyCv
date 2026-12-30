@@ -3,7 +3,7 @@ import { cva } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const cardVariants = cva(
-  "bg-[var(--surface)] border border-[var(--border)] shadow-card transition-all duration-300",
+  "min-w-0 bg-[var(--surface)] border border-[var(--border)] shadow-card transition-all duration-300",
   {
     variants: {
       variant: {

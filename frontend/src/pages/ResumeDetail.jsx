@@ -182,7 +182,7 @@ export default function ResumeDetail() {
               onChange={setActiveVersionId}
             />
           </div>
-          <div className="flex items-center gap-3 flex-1 min-w-[280px] max-w-[520px]">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 w-full lg:flex-1 min-w-0 lg:max-w-[520px]">
             <Input
               placeholder="Target role (optional, e.g. Senior Frontend Engineer)"
               value={targetRole}
@@ -193,7 +193,7 @@ export default function ResumeDetail() {
               size="lg"
               onClick={runAnalyze}
               disabled={analyze.isPending || !activeVersionId}
-              className="shrink-0"
+              className="w-full sm:w-auto shrink-0"
             >
               {analyze.isPending ? (
                 <>
@@ -218,13 +218,13 @@ export default function ResumeDetail() {
         <div className="space-y-6">
           <AIProgressStepper mode="analyze" />
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 opacity-60">
-            <div className="lg:col-span-4">
+            <div className="lg:col-span-4 min-w-0">
               <Skeleton className="h-[280px] rounded-3xl" />
             </div>
-            <div className="lg:col-span-5">
+            <div className="lg:col-span-5 min-w-0">
               <Skeleton className="h-[280px] rounded-3xl" />
             </div>
-            <div className="lg:col-span-3">
+            <div className="lg:col-span-3 min-w-0">
               <Skeleton className="h-[280px] rounded-3xl" />
             </div>
           </div>
@@ -259,13 +259,13 @@ export default function ResumeDetail() {
       {analysis && (
         <>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <div className="lg:col-span-4">
+            <div className="lg:col-span-4 min-w-0">
               <AtsGauge score={analysis.atsScore} delta={0} />
             </div>
-            <div className="lg:col-span-5">
+            <div className="lg:col-span-5 min-w-0">
               <ScoreBreakdown breakdown={analysis.scoreBreakdown} />
             </div>
-            <div className="lg:col-span-3">
+            <div className="lg:col-span-3 min-w-0">
               <Card className="h-full flex flex-col">
                 <CardHeader>
                   <div>

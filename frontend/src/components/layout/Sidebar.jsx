@@ -201,7 +201,7 @@ export function Sidebar() {
       <nav
         className={cn(
           "fixed bottom-0 left-0 right-0 z-50 flex [@media(min-width:851px)]:hidden items-center justify-around",
-          "h-16 [@media(max-width:425px)]:h-14 px-2 bg-[var(--surface)]/95 backdrop-blur-md border-t border-[var(--border)] shadow-lg"
+          "h-[calc(4rem+env(safe-area-inset-bottom))] [@media(max-width:425px)]:h-[calc(3.5rem+env(safe-area-inset-bottom))] px-1 min-[375px]:px-2 pb-[env(safe-area-inset-bottom)] bg-[var(--surface)]/95 backdrop-blur-md border-t border-[var(--border)] shadow-lg"
         )}
       >
         {NAV.map(({ to, icon: Icon, label }) => (
@@ -211,7 +211,7 @@ export function Sidebar() {
             title={label}
             className={({ isActive }) =>
               cn(
-                "flex flex-col items-center justify-center py-1 px-1.5 rounded-xl text-[10px] font-medium transition-colors",
+                "flex-1 min-w-0 flex flex-col items-center justify-center py-1 px-0.5 min-[375px]:px-1.5 rounded-xl text-[10px] font-medium transition-colors",
                 isActive
                   ? "text-[var(--ink)] font-semibold"
                   : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
@@ -222,13 +222,13 @@ export function Sidebar() {
               <>
                 <div
                   className={cn(
-                    "p-1.5 [@media(max-width:425px)]:p-2 rounded-xl transition-all flex items-center justify-center",
+                    "p-1.5 min-[375px]:p-2 [@media(min-width:426px)]:p-1.5 rounded-xl transition-all flex items-center justify-center",
                     isActive && "bg-[var(--ink)] text-[var(--bg)] shadow-sm"
                   )}
                 >
                   <Icon
                     strokeWidth={isActive ? 2.5 : 2}
-                    className="w-[18px] h-[18px] [@media(max-width:425px)]:w-[22px] [@media(max-width:425px)]:h-[22px]"
+                    className="w-[18px] h-[18px] min-[375px]:w-[22px] min-[375px]:h-[22px] [@media(min-width:426px)]:w-[18px] [@media(min-width:426px)]:h-[18px]"
                   />
                 </div>
                 <span className="mt-0.5 truncate max-w-[56px] text-center [@media(max-width:425px)]:hidden">
@@ -245,7 +245,7 @@ export function Sidebar() {
           title="Settings"
           className={({ isActive }) =>
             cn(
-              "flex flex-col items-center justify-center py-1 px-1.5 rounded-xl text-[10px] font-medium transition-colors",
+              "flex-1 min-w-0 flex flex-col items-center justify-center py-1 px-0.5 min-[375px]:px-1.5 rounded-xl text-[10px] font-medium transition-colors",
               isActive
                 ? "text-[var(--ink)] font-semibold"
                 : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
@@ -256,13 +256,13 @@ export function Sidebar() {
             <>
               <div
                 className={cn(
-                  "p-1.5 [@media(max-width:425px)]:p-2 rounded-xl transition-all flex items-center justify-center",
+                  "p-1.5 min-[375px]:p-2 [@media(min-width:426px)]:p-1.5 rounded-xl transition-all flex items-center justify-center",
                   isActive && "bg-[var(--ink)] text-[var(--bg)] shadow-sm"
                 )}
               >
                 <Settings
                   strokeWidth={isActive ? 2.5 : 2}
-                  className="w-[18px] h-[18px] [@media(max-width:425px)]:w-[22px] [@media(max-width:425px)]:h-[22px]"
+                  className="w-[18px] h-[18px] min-[375px]:w-[22px] min-[375px]:h-[22px] [@media(min-width:426px)]:w-[18px] [@media(min-width:426px)]:h-[18px]"
                 />
               </div>
               <span className="mt-0.5 truncate max-w-[56px] text-center [@media(max-width:425px)]:hidden">
@@ -277,10 +277,10 @@ export function Sidebar() {
           type="button"
           onClick={handleLogout}
           title="Log out"
-          className="flex flex-col items-center justify-center py-1 px-1.5 rounded-xl text-[10px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors cursor-pointer"
+          className="flex-1 min-w-0 flex flex-col items-center justify-center py-1 px-0.5 min-[375px]:px-1.5 rounded-xl text-[10px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors cursor-pointer"
         >
-          <div className="p-1.5 [@media(max-width:425px)]:p-2 rounded-xl flex items-center justify-center">
-            <LogOut className="w-[18px] h-[18px] [@media(max-width:425px)]:w-[22px] [@media(max-width:425px)]:h-[22px]" />
+          <div className="p-1.5 min-[375px]:p-2 [@media(min-width:426px)]:p-1.5 rounded-xl flex items-center justify-center">
+            <LogOut className="w-[18px] h-[18px] min-[375px]:w-[22px] min-[375px]:h-[22px] [@media(min-width:426px)]:w-[18px] [@media(min-width:426px)]:h-[18px]" />
           </div>
           <span className="mt-0.5 truncate max-w-[56px] text-center [@media(max-width:425px)]:hidden">
             Log out
