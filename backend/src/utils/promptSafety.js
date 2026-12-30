@@ -16,9 +16,7 @@ export function sanitizeUntrustedText(value, maxChars = MAX_RESUME_CHARS) {
     }
   }
 
-  cleaned = cleaned
-    .replace(/<\/?\s*(untrusted_resume|target_role)\s*>/gi, "[delimiter-removed]")
-    .trim();
+  cleaned = cleaned.trim();
   if (cleaned.length <= maxChars) return cleaned;
   return `${cleaned.slice(0, maxChars)}\n...[truncated at ${maxChars} chars]`;
 }

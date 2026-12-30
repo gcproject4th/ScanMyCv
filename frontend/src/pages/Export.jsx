@@ -12,7 +12,6 @@ import { useResume, useFullVersion } from "@/hooks/useResumes";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/UIContext";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
-import { safeHttpUrl, safeEmail } from "@/lib/utils";
 
 const LazyPdfViewerFrame = lazy(async () => {
   const [{ PDFViewer }, { ResumeDocument }] = await Promise.all([
@@ -292,8 +291,7 @@ function PaperPreview({ version, user }) {
   const p = version?.parsedSections || {};
   const b = p.basics || {};
   const displayName = b.name?.trim() || user?.name || "Your Name";
-  const displayEmail = safeEmail(b.email?.trim() || user?.email || "");
-  const rawEmail = b.email?.trim() || user?.email || "";
+  const displayEmail = b.email?.trim() || user?.email || "";
 
   return (
     <div className="bg-white text-[#111418] max-w-[800px] mx-auto p-5 sm:p-10 md:p-14 rounded-2xl shadow-xl border border-[var(--border)] font-sans leading-relaxed text-sm min-w-0">
@@ -303,34 +301,26 @@ function PaperPreview({ version, user }) {
         {b.title && <div className="text-sm sm:text-base text-[#2F4A3A] font-medium mt-1">{b.title}</div>}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#5C6470] mt-2.5 min-w-0">
           {b.location && <span>{b.location}</span>}
-          {displayEmail ? (
+          {displayEmail && (
             <a href={`mailto:${displayEmail}`} className="text-[#2F4A3A] hover:underline break-all">
               {displayEmail}
             </a>
-          ) : rawEmail ? (
-            <span className="break-all">{rawEmail}</span>
-          ) : null}
+          )}
           {b.phone && <span>{b.phone}</span>}
           {(Array.isArray(b.links) ? b.links : []).map((l, i) => {
-            const rawUrl = typeof l === "string" ? l : l.url;
+            const url = typeof l === "string" ? l : l.url;
             const label = typeof l === "string" ? l : l.label || l.url;
-            const href = safeHttpUrl(rawUrl);
-            if (!label && !href) return null;
-            return href ? (
+            return url ? (
               <a
                 key={i}
-                href={href}
+                href={url}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="noreferrer"
                 className="text-[#2F4A3A] hover:underline break-all"
               >
                 {label}
               </a>
-            ) : (
-              <span key={i} className="break-all">
-                {label}
-              </span>
-            );
+            ) : null;
           })}
         </div>
       </div>

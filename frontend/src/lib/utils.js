@@ -115,39 +115,3 @@ export function diffWords(original = "", rewritten = "") {
 
   return result;
 }
-
-/**
- * Allows only safe http/https URLs from untrusted resume data, rejecting
- * javascript:, data:, vbscript:, or malformed schemes.
- */
-export function safeHttpUrl(raw) {
-  if (typeof raw !== "string") return "";
-  const trimmed = raw.trim();
-  if (!trimmed) return "";
-
-  const candidate =
-    !/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed) &&
-    /^[^\s/]+\.[^\s/]+/.test(trimmed)
-      ? `https://${trimmed}`
-      : trimmed;
-
-  try {
-    const parsed = new URL(candidate);
-    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
-      return parsed.href;
-    }
-    return "";
-  } catch {
-    return "";
-  }
-}
-
-/**
- * Validates an email address before constructing a mailto: href.
- */
-export function safeEmail(raw) {
-  if (typeof raw !== "string") return "";
-  const trimmed = raw.trim();
-  if (!trimmed || /[\r\n]/.test(trimmed)) return "";
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed) ? trimmed : "";
-}

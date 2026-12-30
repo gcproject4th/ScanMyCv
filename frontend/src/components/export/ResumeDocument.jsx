@@ -6,7 +6,6 @@ import {
   Link,
   StyleSheet,
 } from "@react-pdf/renderer";
-import { safeHttpUrl, safeEmail } from "@/lib/utils";
 
 const C = {
   ink: "#111418",
@@ -428,22 +427,17 @@ export function ResumeDocument({ user, version, title }) {
             {displayLocation ? (
               <ContactItem>{displayLocation}</ContactItem>
             ) : null}
-            {safeEmail(displayEmail) ? (
-              <ContactItem href={`mailto:${safeEmail(displayEmail)}`}>
-                {safeEmail(displayEmail)}
+            {displayEmail ? (
+              <ContactItem href={`mailto:${displayEmail}`}>
+                {displayEmail}
               </ContactItem>
-            ) : displayEmail ? (
-              <ContactItem>{displayEmail}</ContactItem>
             ) : null}
             {displayPhone ? <ContactItem>{displayPhone}</ContactItem> : null}
-            {contactLinks.map((l, i) => {
-              const href = safeHttpUrl(l.url);
-              return (
-                <ContactItem key={i} href={href || undefined}>
-                  {l.label}
-                </ContactItem>
-              );
-            })}
+            {contactLinks.map((l, i) => (
+              <ContactItem key={i} href={l.url}>
+                {l.label}
+              </ContactItem>
+            ))}
           </View>
 
           <View style={styles.rule} />
