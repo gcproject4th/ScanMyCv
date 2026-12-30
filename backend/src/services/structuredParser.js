@@ -116,9 +116,31 @@ const responseSchema = {
     },
 };
 
+function sanitizeHttpUrl(raw) {
+    if (typeof raw !== "string") return "";
+    const trimmed = raw.trim();
+    if (!trimmed) return "";
+
+    const candidate =
+        !/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed) &&
+        /^[^\s/]+\.[^\s/]+/.test(trimmed)
+            ? `https://${trimmed}`
+            : trimmed;
+
+    try {
+        const parsed = new URL(candidate);
+        if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+            return parsed.href;
+        }
+        return "";
+    } catch {
+        return "";
+    }
+}
+
 const linkValidator = z.object({
     label: z.string().default(""),
-    url: z.string().default(""),
+    url: z.string().default("").transform(sanitizeHttpUrl),
 });
 
 const validator = z.object({
