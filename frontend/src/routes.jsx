@@ -1,9 +1,9 @@
 import { lazy, Suspense, useEffect } from "react";
 import { Navigate, createBrowserRouter, Outlet, useRouteError, Link, ScrollRestoration, useLocation } from "react-router-dom";
-import * as Sentry from "@sentry/react";
 import { AlertCircle, RotateCcw, Home } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { useAuth } from "@/context/AuthContext";
+import { captureExceptionIfEnabled } from "@/lib/sentry";
 
 // Minimal, zero-layout-shift brand loading fallback
 function RouteLoadingFallback() {
@@ -26,9 +26,7 @@ function RouteErrorBoundary() {
   const errorMessage = error?.statusText || error?.message || "An unexpected application error occurred.";
 
   useEffect(() => {
-    if (error && import.meta.env.VITE_SENTRY_DSN) {
-      Sentry.captureException(error);
-    }
+    captureExceptionIfEnabled(error);
   }, [error]);
 
   return (
@@ -111,9 +109,15 @@ function PublicOnlyRoute() {
 
 // Restricts access to authenticated users only
 function ProtectedShell() {
-  const { user, loading } = useAuth();
+  const { user, loading, sessionChecked, refresh } = useAuth();
 
-  if (loading) {
+  useEffect(() => {
+    if (sessionChecked === false && typeof refresh === "function") {
+      refresh();
+    }
+  }, [sessionChecked, refresh]);
+
+  if (loading || sessionChecked === false) {
     return <RouteLoadingFallback />;
   }
 

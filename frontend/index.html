@@ -41,15 +41,21 @@
     <meta name="twitter:image" content="https://scanmycv-nine.vercel.app/og-banner.png" />
     <meta name="twitter:image:alt" content="ScanMyCv - AI-Powered Resume Roaster & ATS Optimizer" />
 
-    <!-- High-Performance Preconnect & Parallel Font Loading -->
+    <!-- High-Performance Preconnect & Non-Blocking Font Loading -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
-    <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
     <link
-      rel="stylesheet"
+      rel="preload"
+      as="style"
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Inter:wght@400;500;600;700&family=Geist:wght@400;500;600;700&display=swap"
+      onload="this.onload=null;this.rel='stylesheet'"
     />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Inter:wght@400;500;600;700&family=Geist:wght@400;500;600;700&display=swap"
+      />
+    </noscript>
     <script>
       (function () {
         try {

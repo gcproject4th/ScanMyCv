@@ -133,9 +133,12 @@ function DownloadVisual() {
             ATS-ready · 1 page
           </div>
         </div>
-        <button className="h-9 w-9 rounded-full bg-[var(--ink)] text-[var(--bg)] flex items-center justify-center shrink-0 transition-transform hover:-translate-y-0.5 cursor-pointer">
+        <div
+          aria-hidden="true"
+          className="h-9 w-9 rounded-full bg-[var(--ink)] text-[var(--bg)] flex items-center justify-center shrink-0 transition-transform hover:-translate-y-0.5"
+        >
           <FileDown size={13} />
-        </button>
+        </div>
       </div>
       <div className="mt-3 pt-3 border-t border-[var(--border)] flex items-center justify-between">
         <div className="inline-flex items-center gap-1 h-5 px-2 rounded-full bg-[var(--accent-soft)] text-[var(--success)] text-[10px] font-semibold tabular-nums">

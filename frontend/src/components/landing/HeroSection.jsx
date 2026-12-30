@@ -32,9 +32,8 @@ export function HeroSection() {
             </motion.div>
 
             <motion.h1
-              initial={{ opacity: 0, y: 14 }}
+              initial={{ opacity: 1, y: 0 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.05 }}
               className="font-display text-[40px] min-[375px]:text-[48px] sm:text-[64px] lg:text-[80px] leading-[0.98] tracking-tight mt-7"
             >
               Beat the ATS.

@@ -1,0 +1,18 @@
+# ScanMyCv
+
+> AI-powered resume reviewer and ATS optimizer that gives engineers instant ATS scores, granular word diffs, and rewritten bullet points.
+
+ScanMyCv helps job seekers upload PDF resumes, inspect ATS readiness scores and missing keywords, compare version-over-version improvements, and export polished resumes.
+
+## Public Pages
+
+- [Home](https://scanmycv-nine.vercel.app/): Product overview, ATS scoring preview, workflow, and pricing.
+- [Features](https://scanmycv-nine.vercel.app/#features): Core ATS scoring, keyword gap detection, and AI rewrite capabilities.
+- [How It Works](https://scanmycv-nine.vercel.app/#how-it-works): Three-step upload, analysis, and export workflow.
+- [Pricing](https://scanmycv-nine.vercel.app/#pricing): Available plans and limits.
+- [Sign In](https://scanmycv-nine.vercel.app/login): Sign in with email/password, Google, or GitHub.
+- [Create Account](https://scanmycv-nine.vercel.app/register): Register a new ScanMyCv account.
+
+## Notes
+
+- Authenticated workspace routes (`/dashboard`, `/resumes`, `/insights`, `/versions`, `/history`, `/settings`) and backend endpoints (`/api/*`) require user authentication and are intentionally excluded from crawling.

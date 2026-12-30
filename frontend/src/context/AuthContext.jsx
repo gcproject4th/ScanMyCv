@@ -7,6 +7,7 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [sessionChecked, setSessionChecked] = useState(false);
   const queryClient = useQueryClient();
 
   const refresh = useCallback(async () => {
@@ -16,11 +17,26 @@ export function AuthProvider({ children }) {
     } catch {
       setUser(null);
     } finally {
+      setSessionChecked(true);
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
+    let hasToken;
+    try {
+      hasToken = Boolean(localStorage.getItem("scanmycv_token"));
+    } catch {
+      hasToken = false;
+    }
+
+    // Avoid firing a speculative 401 console error for guests on the marketing landing page;
+    // protected routes still trigger refresh() once if a cookie-only session exists.
+    if (!hasToken && typeof window !== "undefined" && window.location.pathname === "/") {
+      setLoading(false);
+      return;
+    }
+
     refresh();
   }, [refresh]);
 
@@ -30,6 +46,7 @@ export function AuthProvider({ children }) {
       localStorage.setItem("scanmycv_token", data.token);
     }
     setUser(data.user);
+    setSessionChecked(true);
     // Clear old query cache to avoid showing stale data from a previous session
     queryClient.clear();
     return data.user;
@@ -41,6 +58,7 @@ export function AuthProvider({ children }) {
       localStorage.setItem("scanmycv_token", data.token);
     }
     setUser(data.user);
+    setSessionChecked(true);
     queryClient.clear();
     return data.user;
   }, [queryClient]);
@@ -80,7 +98,7 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, login, register, logout, refresh, updateProfile, deleteAccount }}
+      value={{ user, loading, sessionChecked, login, register, logout, refresh, updateProfile, deleteAccount }}
     >
       {children}
     </AuthContext.Provider>

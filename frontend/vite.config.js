@@ -35,29 +35,51 @@ export default defineConfig({
       resolveDependencies: (_filename, deps) =>
         deps.filter((d) => !d.includes("vendor-charts") && !d.includes("vendor-pdf")),
     },
-    rollupOptions: {
+    rolldownOptions: {
       output: {
-        manualChunks(id) {
-          if (id.includes("node_modules")) {
-            if (id.includes("@react-pdf")) {
-              return "vendor-pdf";
-            }
-            if (id.includes("recharts") || id.includes("d3-") || id.includes("victory")) {
-              return "vendor-charts";
-            }
-            if (id.includes("framer-motion")) {
-              return "vendor-motion";
-            }
-            if (id.includes("lucide-react")) {
-              return "vendor-icons";
-            }
-            if (id.includes("@tanstack")) {
-              return "vendor-query";
-            }
-            if (id.includes("react-router") || id.includes("react-router-dom")) {
-              return "vendor-router";
-            }
-          }
+        codeSplitting: {
+          groups: [
+            {
+              name: "vendor-react",
+              test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+              priority: 30,
+            },
+            {
+              name: "vendor-utils",
+              test: /node_modules[\\/](clsx|tailwind-merge|class-variance-authority)[\\/]/,
+              priority: 25,
+            },
+            {
+              name: "vendor-pdf",
+              test: /node_modules[\\/]@react-pdf/,
+              priority: 20,
+            },
+            {
+              name: "vendor-charts",
+              test: /node_modules[\\/](recharts|d3-|victory)/,
+              priority: 20,
+            },
+            {
+              name: "vendor-motion",
+              test: /node_modules[\\/]framer-motion/,
+              priority: 15,
+            },
+            {
+              name: "vendor-router",
+              test: /node_modules[\\/]react-router/,
+              priority: 15,
+            },
+            {
+              name: "vendor-query",
+              test: /node_modules[\\/]@tanstack/,
+              priority: 15,
+            },
+            {
+              name: "vendor-icons",
+              test: /node_modules[\\/]lucide-react/,
+              priority: 10,
+            },
+          ],
         },
       },
     },

@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /auth/
+Disallow: /dashboard
+Disallow: /resumes
+Disallow: /insights
+Disallow: /versions
+Disallow: /history
+Disallow: /settings
+
+Sitemap: https://scanmycv-nine.vercel.app/sitemap.xml
